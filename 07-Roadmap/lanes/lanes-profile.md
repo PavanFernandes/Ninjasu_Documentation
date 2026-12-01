@@ -6,9 +6,9 @@ Project facts the `/lanes` skill reads. Checked 2026-11-15; re-check a row when 
 
 | Repo (folder under `Food Ninja/`) | Target for Schedule work | Deploys on merge to | CI on PRs into `feature/**` |
 |---|---|---|---|
-| `ninja delivery service java` (backend) | `feature/schedule` | `main` → production EC2 | **compile only** (`./mvnw -B compile`); no tests run in CI |
+| `Ninjasu_Backend` (backend) | `feature/schedule` | `main` → production EC2 | **compile only** (`./mvnw -B compile`); no tests run in CI |
 | `Ninjasu_Web` | `feature/schedule` | `main` → production | `pnpm run lint` + `pnpm run build`; no tests |
-| `Food-Ninja-Frontend` (customer app) | `feature/schedule` | nothing (EAS builds by hand, ask first) | **none** |
+| `Ninjasu_App` (customer app) | `feature/schedule` | nothing (EAS builds by hand, ask first) | **none** |
 | `Ninjasu_Documentation` (vault) | `main` | nothing | none |
 
 Every branch is cut from a fresh `origin/<target>` (`/ship next`); every PR goes into the target. A merge

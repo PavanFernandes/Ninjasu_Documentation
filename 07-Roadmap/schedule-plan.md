@@ -240,7 +240,7 @@ Review 1 (P1–P8, 2026-10-08) and review 2 (P9–P13, 2026-10-14) are written; 
 - Audit log filters + "worth reviewing" view.
 **Exit:** a manager can run one lunch end to end on the board and settle it by hand.
 
-### Phase 4 — Customer app (Food-Ninja-Frontend)
+### Phase 4 — Customer app (Ninjasu_App)
 - Home driven by the area's modes. Schedule home: slot picker first, then restaurants greyed per slot (not hidden), cutoff countdown, sold-out states, notify-me buttons. A day picker appears only when `advance_days > 0`.
 - Checkout with slot + prepaid; separate visible fee lines (delivery, packaging, any customer-borne fee); "Scheduled for 12:30" tracking; reminder push before cutoff (verify customer push first); first-open screen for HSR.
 **Exit:** a customer can schedule, pay, and track a lunch order.

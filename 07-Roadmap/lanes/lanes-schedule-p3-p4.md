@@ -19,7 +19,7 @@ commit this file; the orchestrator commits it at each wave.
 | Lane | Repos | Queue (in order, one slice at a time) |
 |---|---|---|
 | **1: payments, then ops board** | backend, Ninjasu_Web; app worktree for E3 only | L1.0 → E2c → E3 → 3.1 → 3.2 → 3.3 → 3.4 → 3.5 |
-| **2: customer Schedule app** | Food-Ninja-Frontend (main checkout) | 4.1 → 4.2 → 4.3 → 4.4 |
+| **2: customer Schedule app** | Ninjasu_App (main checkout) | 4.1 → 4.2 → 4.3 → 4.4 |
 
 Orchestrator (one Opus session, not a lane): open decisions, the batch geld, merge order, wave checks.
 
@@ -29,7 +29,7 @@ Orchestrator (one Opus session, not a lane): open decisions, the batch geld, mer
 |---|---|---|---|---|---|
 | L1.0 | **Proposed (needs Samivan's yes):** add a test job to backend CI (`./mvnw -B test -Dtest='!NinjaDeliveryServiceApplicationTests'`) so PRs stop relying on laptop runs | backend | `ci/backend-test-job` | this file | low |
 | E2c | Detect a second captured payment on an Eat Now order; fetch, then order-aware refund by payment id (BUG-2, narrowed C4) | backend | `fix/eatnow-extra-capture-refund` | `eatnow-manual-capture-plan.md` DA: BUG-2, C4 | **money** |
-| E3 | App "Confirming payment" state: CAPTURE_PENDING shows "Confirming payment", no Cancel or resume while pending. Build it as a shared component 4.3 reuses | app (worktree `Food-Ninja-Frontend-pay`) | `feature/eatnow-capture-pending` | same plan: phase E3, "Readers that change" | state |
+| E3 | App "Confirming payment" state: CAPTURE_PENDING shows "Confirming payment", no Cancel or resume while pending. Build it as a shared component 4.3 reuses | app (worktree `Ninjasu_App-pay`) | `feature/eatnow-capture-pending` | same plan: phase E3, "Readers that change" | state |
 | 3.1 | Web admin: Service areas page (modes, window, last call, slots, fees, packaging, advance days) + shop area assignment, on the existing `AdminServiceAreaController` / `AdminShopScheduleController` endpoints | web | `feature/schedule-admin-service-areas` | `schedule-implementation-order.md` Phase 3 row 3.1 | admin |
 | 3.2 | Batches by group (`schedule_batches`, `schedule_batch_groups`, `batch_events`, `drop_points`) | backend | after geld | row 3.2 | state, **geld first** |
 | 3.3 | `deliveries.batch_id` + `assignBatch` (needs 2d.7 merged; confirm first) | backend | — | row 3.3 | state |
@@ -53,7 +53,7 @@ Orchestrator (one Opus session, not a lane): open decisions, the batch geld, mer
 | Ninjasu_Web (all) | Lane 1 | |
 | app `src/features/payments/**`, `src/features/orders/types.ts`, `OrderTrackingScreen.tsx`, `OrderStatusStepper.tsx`, `PaymentRecoveryBootstrap.tsx` | Lane 1 until E3 merges, then Lane 2 | 4.3 starts only after E3 merges |
 | app home (`app/(tabs)/index.tsx` and its components), new `src/features/schedule/**`, `src/features/cart/**`, `src/store/useCartStore.ts`, routes in `app/` | Lane 2 | E3 needs a change here → hand-off |
-| `Food-Ninja-Frontend/skills/code_map.md` | either, smallest possible edits | append rows; sync before PR |
+| `Ninjasu_App/skills/code_map.md` | either, smallest possible edits | append rows; sync before PR |
 
 ## Merge order
 
@@ -111,7 +111,7 @@ Queue: L1.0 (if OD2 yes) → E2c → E3 → 3.1 → 3.2 → 3.3 → 3.4 → 3.5 
 Owns: backend, Ninjasu_Web; during E3 the app payment files listed under File ownership.
 Must not touch: app home, src/features/schedule/**, src/features/cart/**, useCartStore, app routes (send a hand-off).
 Waits on: OD4 geld before 3.2; 2d.7 merged before 3.3.
-E3 setup: git worktree add ../Food-Ninja-Frontend-pay -b feature/eatnow-capture-pending origin/feature/schedule;
+E3 setup: git worktree add ../Ninjasu_App-pay -b feature/eatnow-capture-pending origin/feature/schedule;
   npm ci inside it; Expo on --port 8082; remove the worktree after E3 lands (/lanes close step or ship).
 Per slice: /ship next <branch> → /gcp brief if non-trivial → code + tests (Codex may write the tests from the spec)
   → fast checks; full backend suite locally until CI runs it; money slices: mutation + Codex review
@@ -124,7 +124,7 @@ Model: Sonnet, xhigh effort.
 ## Brief — Lane 2 (customer Schedule app)
 
 ```
-Lane 2: customer Schedule app   Repo: Food-Ninja-Frontend (main checkout)   Target: feature/schedule
+Lane 2: customer Schedule app   Repo: Ninjasu_App (main checkout)   Target: feature/schedule
 Queue: (OD3 app CI if yes) → 4.1 → 4.2 → 4.3 → 4.4   (plan: schedule-phase4-customer-app-plan.md §3)
 Owns: app home, src/features/schedule/**, src/features/cart/**, useCartStore, app routes; payment files only after E3 merges.
 Must not touch: backend, Ninjasu_Web, app payment files before E3 merges (send a hand-off).

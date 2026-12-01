@@ -9,7 +9,7 @@
 -- nullable, and toDto/updateTable null-guard everything), but the invariants below are not
 -- enforced until this runs.
 --
--- Full design: Food-Ninja-Frontend/skills/agents/arch-notes/floor-map-FINAL.md
+-- Full design: Ninjasu_App/skills/agents/arch-notes/floor-map-FINAL.md
 -- The why: Ninjasu_Documentation/07-Roadmap/vision-spatial-table-view.md
 -- ============================================================
 

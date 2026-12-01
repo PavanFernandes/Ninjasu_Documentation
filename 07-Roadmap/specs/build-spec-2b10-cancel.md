@@ -1,6 +1,6 @@
 # Build spec: cancellation, decline and acceptance (2b.10)
 
-Working spec for an implementer (Codex). Design is FINAL in [schedule-2b8-2b10-plan.md](../schedule-2b8-2b10-plan.md) (locked P-1 to P-9). Repo: `ninja delivery service java` (Spring Boot 4, Java 21, PostgreSQL). You cannot run Maven or a database: read the code carefully instead.
+Working spec for an implementer (Codex). Design is FINAL in [schedule-2b8-2b10-plan.md](../schedule-2b8-2b10-plan.md) (locked P-1 to P-9). Repo: `Ninjasu_Backend` (Spring Boot 4, Java 21, PostgreSQL). You cannot run Maven or a database: read the code carefully instead.
 
 ## Read first
 - `schedule-2b8-2b10-plan.md` (INV-2, P-6, the late-cancel flag), `schedule-implementation-order.md` row 2b.10 (long line), `schedule-2b4-order-group-plan.md` (decisions 6, 9; invariants 10 to 12; L-12 to L-17), `schedule-2b6-holds-plan.md` (H-5, H-14: reservations settle with the group; group cancel releases holds in the same transition), `refund-approval-plan.md` (refund core), `02-Domain/restaurant-schedule-terms.md` (T1 to T5).

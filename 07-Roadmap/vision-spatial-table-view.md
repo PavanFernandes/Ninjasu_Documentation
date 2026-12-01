@@ -14,7 +14,7 @@ updated: 2026-09-05
 # Spatial Table View (Floor Map) — Vision
 
 > **Picked up 2026-09-06.** Full build plan, devil's-advocate findings, and phases:
-> `Food-Ninja-Frontend/skills/agents/arch-notes/floor-map-FINAL.md`.
+> `Ninjasu_App/skills/agents/arch-notes/floor-map-FINAL.md`.
 
 ## Problem
 
@@ -46,7 +46,7 @@ table: x, y, seats, shape, floor
 > owners two overlapping free-text grouping fields that could drift (map groups by one, the table list
 > by the other). `seats` was also dropped from v1 — no consumer exists yet (`covers`, the actual guest
 > count, already renders elsewhere); it can be added later at zero cost. Full build plan:
-> `Food-Ninja-Frontend/skills/agents/arch-notes/floor-map-FINAL.md`.
+> `Ninjasu_App/skills/agents/arch-notes/floor-map-FINAL.md`.
 
 Colour/state semantics on the map are identical to the grid (available / occupied / ready to serve /
 no order). A floor selector handles multi-floor venues.

@@ -15,7 +15,7 @@ updated: 2026-11-02
 
 # Schedule: customer app, Schedule groups in My Orders
 
-Follows the backend PR 5 ([schedule-pr5-customer-tracking-plan.md](schedule-pr5-customer-tracking-plan.md), locked decision L8). Branching: customer app branch from `feature/schedule` (it exists in Food-Ninja-Frontend), PR into `feature/schedule` ([schedule-branching-policy](schedule-branching-policy.md)). Decided by Samivan (2026-11-02): Schedule groups appear in the same My Orders list as regular orders (D5), merged by the app, two separate backend reads.
+Follows the backend PR 5 ([schedule-pr5-customer-tracking-plan.md](schedule-pr5-customer-tracking-plan.md), locked decision L8). Branching: customer app branch from `feature/schedule` (it exists in Ninjasu_App), PR into `feature/schedule` ([schedule-branching-policy](schedule-branching-policy.md)). Decided by Samivan (2026-11-02): Schedule groups appear in the same My Orders list as regular orders (D5), merged by the app, two separate backend reads.
 
 ## Goal
 A signed-in customer opens My Orders and sees their Schedule groups next to their regular orders: live groups under Active, finished ones under Past, each with one status per shop. Tapping a group opens a group screen with items, per-shop status, delivery time slot, totals and any refund.

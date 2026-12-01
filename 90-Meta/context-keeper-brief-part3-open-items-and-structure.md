@@ -58,7 +58,7 @@ Food Ninja/                              <- Project root
 ├── tests-todo.md                        <- 20 specified test cases (backend + frontend)
 ├── implementation_plan_md/
 │   └── custom_domain_mail_performance_analysis.md
-├── Food-Ninja-Frontend/                 <- React Native / Expo frontend
+├── Ninjasu_App/                 <- React Native / Expo frontend
 │   ├── CLAUDE.md                        <- Frontend-specific rules
 │   ├── app/                             <- Expo Router routes (thin wrappers only)
 │   │   ├── (admin)/                     <- Seller panel routes
@@ -87,7 +87,7 @@ Food Ninja/                              <- Project root
 │   └── constants/
 │       ├── brand.ts                     <- Color token system (single source of truth)
 │       └── config.ts                    <- API base URL
-└── ninja delivery service java/         <- Spring Boot backend
+└── Ninjasu_Backend/         <- Spring Boot backend
     ├── CLAUDE.md                        <- Backend-specific rules
     ├── pom.xml                          <- Dependencies
     └── src/main/java/com/example/ninja/

@@ -292,7 +292,7 @@ Total about one week. `platform_audit_events` (topic 4) lands with Schedule Phas
 - `/admin/login`: phone + password → OTP step → set cookie → `/admin`.
 - `RoleSwitcher` drops the admin option; nothing on the main host links to admin.
 
-### RN app (Food-Ninja-Frontend)
+### RN app (Ninjasu_App)
 - Delete `app/(admin)/`; remove `ADMIN` from `roleHome.ts`, the root AuthGuard `roleAreas`, the Profile role
   switcher, and the admin tab config. Keep `src/features/admin/**` code that `(shop)` or POS uses.
 

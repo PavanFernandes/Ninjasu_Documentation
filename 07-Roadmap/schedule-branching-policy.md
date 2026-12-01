@@ -9,7 +9,7 @@ module: "schedule"
 anchors:
   - { repo: backend, path: ".github/workflows/ci.yml" }
   - { repo: web, path: ".github/workflows/ci.yml" }
-verified_against: "backend, Ninjasu_Web and Food-Ninja-Frontend feature/schedule created from main on 2026-10-22"
+verified_against: "backend, Ninjasu_Web and Ninjasu_App feature/schedule created from main on 2026-10-22"
 updated: 2026-10-22
 ---
 
@@ -25,9 +25,9 @@ Backend `main` and web `main` deploy to production the moment a PR merges. Until
 
 | Repo | Short | Long-lived branch | Deploys from `main`? |
 |---|---|---|---|
-| Food-Ninja-Java-Backend | **BE** | `feature/schedule` | yes, EC2 on every push to `main` |
+| Ninjasu_Backend | **BE** | `feature/schedule` | yes, EC2 on every push to `main` |
 | Ninjasu_Web | **NW** | `feature/schedule` | yes, EC2 on every push to `main` |
-| Food-Ninja-Frontend (Expo app) | **FE** | `feature/schedule` | no deploy; a phone build is a separate, manual EAS step (ask first, it costs credits) |
+| Ninjasu_App (Expo app) | **FE** | `feature/schedule` | no deploy; a phone build is a separate, manual EAS step (ask first, it costs credits) |
 
 `feature/schedule` was created from `main` on 2026-10-22 in all three repos. It is the pre-main branch for the whole Schedule feature.
 
@@ -91,11 +91,11 @@ What is where, so nothing is lost. Re-audit with: `git log --oneline origin/main
 |---|---|---|
 | Backend | 14 untested Schedule commits: 2b.3a/b/c, Eat Now GST, 2b.4b order groups, 2b.2 menu API, public Schedule context, 2b.5 cart, 2b.6 holds | the admin-approved refund core (#69, `60287bc`, merge `e2e26cc`): **merge-back OWED** (policy: same day) |
 | Ninjasu_Web | 1 commit: item subtotal on shop order views | none |
-| Food-Ninja-Frontend | 2 commits: Eat Now tax in cart, code-map 2b.5/2b.6 | none |
+| Ninjasu_App | 2 commits: Eat Now tax in cart, code-map 2b.5/2b.6 | none |
 
 - Every `feature/schedule-*` slice branch is fully contained in `feature/schedule` (checked: 0 commits outside it) except the ones already on `main` (2a, 2b.1, 2b.12 a/b/c, 2b.13). Older merged slice branches show "not in main" only because they are inside `feature/schedule`.
 - Older Schedule phases (2a, 2b.1, 2b.12, 2b.13) reached `main` and production BEFORE this policy (2026-10-22). Schedule SQL `schedule-reservation-migration.sql` is NOT RUN anywhere.
-- Open PR: Food-Ninja-Frontend #31 `docs/code-map-2b13` -> `main` (draft, conflicting, docs only; not decided).
+- Open PR: Ninjasu_App #31 `docs/code-map-2b13` -> `main` (draft, conflicting, docs only; not decided).
 
 ### Refund follow-ups (2026-10-29)
 Refunds are customer-visible, so policy rule 2 sends them to `feature/schedule` (the backend core went to `main` as #69 by decision OD1(a)). The follow-ups (backend #70, web #43, app #34) were merged into a temporary `feature/refund-approval` branch in each repo (backend branch = `main`; web/app created from `main`). NEXT: merge them into `feature/schedule` via slice PRs, backend first (merge `main` into `feature/schedule` first; dry-run shows a conflict in `ScheduleSchemaGuard.java`, plus auto-merged `PaymentServiceImpl`, `OrderServiceImpl`, `OrderRepository`, `PaymentReconciliationJob`: run the suite). Web and app merge cleanly. Then they reach `main` only through the release gate.
@@ -112,7 +112,7 @@ Unmerged leftovers reviewed: app `docs/code-map-2b13` (Schedule docs; merge into
 
 ### Stale branches (2026-10-29, Samivan: back up, do NOT merge)
 Pushed to origin as backups only, never merge without a fresh review (both are superseded on `main`; merging would conflict and regress):
-- Food-Ninja-Frontend `feature/tax-classes-and-sales-channels` (Sept 25-26, tax-class picker, sales-channel toggles, POS tax lines): `main` already has these in newer form (`salesChannel.ts`, `ItemFormModal` tax class, POS `taxTotal`/`payableTotal`); 3 conflicting files.
+- Ninjasu_App `feature/tax-classes-and-sales-channels` (Sept 25-26, tax-class picker, sales-channel toggles, POS tax lines): `main` already has these in newer form (`salesChannel.ts`, `ItemFormModal` tax class, POS `taxTotal`/`payableTotal`); 3 conflicting files.
 - Ninjasu_Web `feature/orders-dinein-shell-redesign` (Aug 13, ACCEPTED->READY fix): `main` `OrderTicket.tsx` already has `actionsForStatus`.
 App `docs/code-map-2b13` (Schedule docs) IS merged into app `feature/schedule` (`06e160a`, local); its 113 cited files were verified to exist; two stale phrases fixed.
 

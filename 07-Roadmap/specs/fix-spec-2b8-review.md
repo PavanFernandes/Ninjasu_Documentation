@@ -1,6 +1,6 @@
 # Fix spec: Schedule checkout review findings (2b.8)
 
-Four defects found by a blind Codex review of commit 4f7ef92. Repo: `ninja delivery service java`. You cannot run Maven or a database: read the code carefully. Edit only the checkout files named here plus `OrderGroupRepository` (additive) and their tests. Do not touch refund, payment, cancel or delivery code.
+Four defects found by a blind Codex review of commit 4f7ef92. Repo: `Ninjasu_Backend`. You cannot run Maven or a database: read the code carefully. Edit only the checkout files named here plus `OrderGroupRepository` (additive) and their tests. Do not touch refund, payment, cancel or delivery code.
 
 ## 1. Gateway replay race (ScheduleCheckoutServiceImpl)
 Two requests with the same idempotency key can both reach Razorpay while the group has no stored gateway order. If one gateway call fails and its compensation fails the group, the other can still store its Razorpay order id (the store only checks that the id is null) and return a payable response for a FAILED group.

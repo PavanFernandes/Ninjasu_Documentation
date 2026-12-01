@@ -30,7 +30,7 @@ real device.**
 | New to the project / taking it over | [Handover](../06-Rider-App/handover.md) — what it is, plain-language user flow, built vs not built |
 | Picking up implementation work | [Implementation roadmap](../06-Rider-App/implementation-roadmap.md) — phased, split into decisions vs build tasks |
 | Reviewing the design or its risks | [Phase 3 plan](../06-Rider-App/rider-dispatch-phase3-plan.md) — technical findings, §9 review table, open questions |
-| Looking for a specific file | `Food-Ninja-Frontend/skills/code_map.md` — this vault does not duplicate file locations |
+| Looking for a specific file | `Ninjasu_App/skills/code_map.md` — this vault does not duplicate file locations |
 
 ## Current state in one paragraph
 

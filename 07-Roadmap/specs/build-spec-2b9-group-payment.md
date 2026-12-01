@@ -1,6 +1,6 @@
 # Build spec: group payment (2b.9)
 
-Working spec for an implementer (Codex). Design is FINAL in [schedule-2b8-2b10-plan.md](../schedule-2b8-2b10-plan.md) (locked P-1 to P-9; Q1: side by side, do NOT refactor `PaymentServiceImpl`). Repo: `ninja delivery service java` (Spring Boot 4, Java 21, PostgreSQL). You cannot run Maven or a database: read the code carefully instead.
+Working spec for an implementer (Codex). Design is FINAL in [schedule-2b8-2b10-plan.md](../schedule-2b8-2b10-plan.md) (locked P-1 to P-9; Q1: side by side, do NOT refactor `PaymentServiceImpl`). Repo: `Ninjasu_Backend` (Spring Boot 4, Java 21, PostgreSQL). You cannot run Maven or a database: read the code carefully instead.
 
 ## Read first
 - `schedule-2b8-2b10-plan.md`; `schedule-implementation-order.md` row 2b.9 (long line; the 2026-10-28 override in `schedule-2b6-holds-plan.md` wins: a late capture on a lapsed hold is ALL OR NOTHING, a full refund); `schedule-2b6-holds-plan.md` (H-3, H-4, H-5, H-14, H-15, the late-capture path); `schedule-2b4-order-group-plan.md` (L-9, L-13, invariants 10 to 12).

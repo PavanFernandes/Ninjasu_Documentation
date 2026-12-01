@@ -22,7 +22,7 @@ Source of truth for online (prepaid) payment behaviour. Both frontend and backen
 on these rules. If a rule changes, update this file first, then both sides.
 
 > **Status note:** this doc describes the locked design in
-> `Food-Ninja-Frontend/skills/agents/arch-notes/razorpay-payment-FINAL.md`. Nothing is built yet.
+> `Ninjasu_App/skills/agents/arch-notes/razorpay-payment-FINAL.md`. Nothing is built yet.
 > Once Phase 1–6 land, re-verify every rule against the actual code and update `verified_against`.
 
 ## Scope

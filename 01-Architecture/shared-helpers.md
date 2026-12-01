@@ -4,7 +4,7 @@ One owner per cross-cutting job, per repo. Read by `/gcp` step 8b (grep the job'
 
 **Rules.** Before writing a helper for a job listed here, use or extend its owner (add a parameter or an option). A job with no owner: search the repo by mechanism once, then add the row in the same PR. A copy that must stay different gets a row under Intentional variants with the reason, and a name that says the difference. Last full census: 2026-11-17 (`node <great-sage-core>/good-coding-practice/scripts/census.mjs <repo> --source-only`).
 
-## Food-Ninja-Frontend (app)
+## Ninjasu_App (app)
 
 | Job | Owner | Contract | Known copies (merge targets) |
 |---|---|---|---|
@@ -60,6 +60,6 @@ Intended output changes in the same PR: POS amounts now group thousands ("₹1,2
 | `toAreaTimeInput` in `admin/services/service-area.utils.ts` | Keeps non-zero seconds (a full-replace save must not drop them); `toTimeInput` in `shop-form.utils.ts` always cuts to `HH:mm`. |
 | green on/off badge classes in the service-area list | Sixth copy of the same classes across the repo. A shared status badge replacing all six is its own PR (Judge 2026-11-18, F2). |
 
-## Backend (ninja delivery service java)
+## Backend (Ninjasu_Backend)
 
 Not surveyed.
