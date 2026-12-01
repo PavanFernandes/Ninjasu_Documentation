@@ -14,7 +14,7 @@ updated: 2026-09-09
 # Ninjasu Web — Map of Content
 
 **Ninjasu_Web** — the platform's **web client**, the desktop counterpart to the mobile
-`Food-Ninja-Frontend`. One repo, four route-grouped audiences: **Ninjasu-team admin** + **shop /
+`Ninjasu_App`. One repo, four route-grouped audiences: **Ninjasu-team admin** + **shop /
 restaurant dashboard** (both being built now), a **public marketing site** (ninjasu.com landing),
 and **guest QR-ordering** (table-QR → menu → order, built 2026-08-03 — see
 [`02-Domain/guest-ordering.md`](../02-Domain/guest-ordering.md)). This stub exists so the vault's

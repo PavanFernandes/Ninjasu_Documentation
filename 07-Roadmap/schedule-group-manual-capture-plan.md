@@ -12,9 +12,9 @@ slice 4.0 (PR #81, 2026-11-11).
 
 | # | Phase | Repo | Branch | Base | Notes |
 |---|---|---|---|---|---|
-| S | In-flight ceiling for sweep + resolve | ninja delivery service java | feature/schedule-sweep-inflight | feature/schedule | no schema |
-| B0 | Razorpay test-mode spike (manual capture, UPI, capture_options) | ninja delivery service java | - | feature/schedule | gates B1 |
-| B1 | Manual capture: CAPTURE_PENDING, capture after confirm, retries | ninja delivery service java | feature/schedule-manual-capture | feature/schedule | BUILT 2026-11-12, merged into backend `feature/schedule` (PR #84, 2026-11-13), see "B1 build record"; SQL `db_manual/schedule-manual-capture-migration.sql` RUN by Samivan 2026-11-13; webhook `payment.authorized` subscribed |
+| S | In-flight ceiling for sweep + resolve | Ninjasu_Backend | feature/schedule-sweep-inflight | feature/schedule | no schema |
+| B0 | Razorpay test-mode spike (manual capture, UPI, capture_options) | Ninjasu_Backend | - | feature/schedule | gates B1 |
+| B1 | Manual capture: CAPTURE_PENDING, capture after confirm, retries | Ninjasu_Backend | feature/schedule-manual-capture | feature/schedule | BUILT 2026-11-12, merged into backend `feature/schedule` (PR #84, 2026-11-13), see "B1 build record"; SQL `db_manual/schedule-manual-capture-migration.sql` RUN by Samivan 2026-11-13; webhook `payment.authorized` subscribed |
 
 ## Razorpay facts (official docs, read 2026-11-11)
 

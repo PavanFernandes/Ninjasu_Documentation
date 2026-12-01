@@ -1,6 +1,6 @@
 # Build spec: Schedule checkout (2b.8)
 
-Working spec for an implementer (Codex). Design is FINAL in [schedule-2b8-2b10-plan.md](../schedule-2b8-2b10-plan.md); this file says exactly what to build. Repo: `ninja delivery service java` (Spring Boot 4, Java 21, PostgreSQL). You cannot run Maven or a database: read the code carefully instead.
+Working spec for an implementer (Codex). Design is FINAL in [schedule-2b8-2b10-plan.md](../schedule-2b8-2b10-plan.md); this file says exactly what to build. Repo: `Ninjasu_Backend` (Spring Boot 4, Java 21, PostgreSQL). You cannot run Maven or a database: read the code carefully instead.
 
 ## Read first
 - `Ninjasu_Documentation/07-Roadmap/schedule-2b8-2b10-plan.md` (locked P-1 to P-9; P-7 line tax, P-8 area flag).

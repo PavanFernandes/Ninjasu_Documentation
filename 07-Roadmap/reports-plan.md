@@ -136,7 +136,7 @@ Codex also independently confirmed: payments sum to `grandTotal` for PAID bills;
 
 ## Built 2026-09-27 (v1, uncommitted, undeployed)
 
-**Backend** (`ninja delivery service java`, on `main`, uncommitted): `ItemCategorySnapshot` + `order_lines`/`bill_lines`
+**Backend** (`Ninjasu_Backend`, on `main`, uncommitted): `ItemCategorySnapshot` + `order_lines`/`bill_lines`
 category/item/order-line columns; `BillServiceImpl` links bill lines to order lines and matches by id when copying a
 write-off's tax snapshot; `Permission.REPORTS_SALES_VIEW` (+ `DEFAULT` templates, legacy SQL seed line);
 `ReportsMigrationRunner` (bill_tax_lines index + grant to existing ADMIN/MANAGER/ACCOUNTANT roles);

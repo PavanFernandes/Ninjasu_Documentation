@@ -1,6 +1,6 @@
 # Schedule Phase 4: customer app implementation plan (phase by phase)
 
-PROPOSED 2026-11-15, awaiting Samivan's yes. Owner: Lane 2 ([lanes-schedule-p3-p4.md](lanes/lanes-schedule-p3-p4.md)). Repo: Food-Ninja-Frontend, every PR into `feature/schedule`.
+PROPOSED 2026-11-15, awaiting Samivan's yes. Owner: Lane 2 ([lanes-schedule-p3-p4.md](lanes/lanes-schedule-p3-p4.md)). Repo: Ninjasu_App, every PR into `feature/schedule`.
 Read with: [schedule-phase4-customer-app-plan.md](schedule-phase4-customer-app-plan.md) (what the backend gives, DA rules), the screens in [schedule-phase4-app-design.html](schedule-phase4-app-design.html) (frames F1 to F23, cited below), [schedule-plan.md](schedule-plan.md) (vocabulary, rules).
 
 ## Facts this plan rests on (checked 2026-11-15)

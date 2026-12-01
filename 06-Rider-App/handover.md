@@ -8,9 +8,9 @@ apps: [rider]
 module: "rider"
 anchors:
   - { repo: "Ninjasu_Rider_App", path: "app" }
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/service/impl/DeliveryServiceImpl.java" }
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/listener/DeliveryDispatchListener.java" }
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/listener/DeliveryRiderNotificationListener.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/service/impl/DeliveryServiceImpl.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/listener/DeliveryDispatchListener.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/listener/DeliveryRiderNotificationListener.java" }
 verified_against: "cc1ce62"
 updated: 2026-08-06
 ---
@@ -34,7 +34,7 @@ already built, and what is not. It assumes no prior context.
 
 - **What to build next, and in what order:** [implementation-roadmap.md](./implementation-roadmap.md)
 - **Technical review findings + open design questions:** [rider-dispatch-phase3-plan.md](./rider-dispatch-phase3-plan.md)
-- **Where a specific file lives:** `Food-Ninja-Frontend/skills/code_map.md` (the file-finder — this
+- **Where a specific file lives:** `Ninjasu_App/skills/code_map.md` (the file-finder — this
   vault deliberately does not duplicate file locations)
 
 > **Working split.** Planning, costing, and tool/vendor decisions are **not** part of this handover
@@ -50,8 +50,8 @@ Ninjasu is a food-delivery platform. It is **four codebases sharing one backend 
 
 | Repo | What it is | Who uses it |
 |---|---|---|
-| `ninja delivery service java` | Spring Boot backend + Neon Postgres | everyone (the only source of truth) |
-| `Food-Ninja-Frontend` | React Native app — customer + shop-owner in one | customers, restaurant staff |
+| `Ninjasu_Backend` | Spring Boot backend + Neon Postgres | everyone (the only source of truth) |
+| `Ninjasu_App` | React Native app — customer + shop-owner in one | customers, restaurant staff |
 | `Ninjasu_Web` | Next.js web — platform admin + shop dashboard | Ninjasu admins, shop owners |
 | `Ninjasu_Rider_App` | React Native app — **this project** | delivery riders |
 
@@ -242,7 +242,7 @@ wastes time.
 
 | Question | Go to |
 |---|---|
-| Where is the file that does X? | `Food-Ninja-Frontend/skills/code_map.md` |
+| Where is the file that does X? | `Ninjasu_App/skills/code_map.md` |
 | What should I build next? | [implementation-roadmap.md](./implementation-roadmap.md) |
 | Why was this designed this way? | [Decisions index](../01-Architecture/decisions/README.md) — ADR-0013/0014/0015/0019 are the rider ones |
 | What are the known risks in detail? | [rider-dispatch-phase3-plan.md](./rider-dispatch-phase3-plan.md) §9 |

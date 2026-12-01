@@ -93,7 +93,7 @@ Plan: [refund-approval-plan.md](refund-approval-plan.md). Judge findings that th
 - [ ] **C** Customer B sends customer A's key to checkout: 400 with the generic message "Checkout attempt unavailable"; A's own PENDING_PAYMENT key still resumes.
 
 ## I. Web board and app copy (BUILT 2026-10-29, committed on branches, never run in a browser or on a device)
-Code: Ninjasu_Web `feature/refund-board-web` (`69359a3`), Food-Ninja-Frontend `feature/refund-app-copy` (`86e40ac`), neither pushed nor merged. Checked so far: typecheck and lint clean, web unit spec `tests/refund-utils.spec.ts` (36), app `__tests__/orders/refundCopy.test.ts` (16), a Codex correctness lens on both. Board at `/admin/refunds`. Run against the Neon branch from section A, never prod.
+Code: Ninjasu_Web `feature/refund-board-web` (`69359a3`), Ninjasu_App `feature/refund-app-copy` (`86e40ac`), neither pushed nor merged. Checked so far: typecheck and lint clean, web unit spec `tests/refund-utils.spec.ts` (36), app `__tests__/orders/refundCopy.test.ts` (16), a Codex correctness lens on both. Board at `/admin/refunds`. Run against the Neon branch from section A, never prod.
 
 Board (needs a browser on the admin host, signed in as the platform admin)
 - [ ] **C** Tabs: Needs action shows FAILED above REQUESTED; In progress shows SUBMITTING then ISSUED; Refunded; Rejected. Each list pages at 20 and each has a loading skeleton, an empty text and an error state with Retry (stop the backend to see it).

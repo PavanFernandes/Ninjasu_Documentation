@@ -22,7 +22,7 @@ Owner: **S** = Samivan, **C** = Claude. Nothing below has been run in a browser.
 **Write only against a Neon branch, never prod** (local web `.env.local` points at ngrok and the backend defaults to prod Neon; a local "write" is a production write).
 
 ## A. Setup and build
-- [ ] **C** Test from the integration branches `feature/schedule-2b12c` (backend, Ninjasu_Web, Food-Ninja-Frontend); the final PRs to `main` are open as DRAFTS and must not be merged until this list passes. Merge order when it does: backend, then web, then frontend.
+- [ ] **C** Test from the integration branches `feature/schedule-2b12c` (backend, Ninjasu_Web, Ninjasu_App); the final PRs to `main` are open as DRAFTS and must not be merged until this list passes. Merge order when it does: backend, then web, then frontend.
 - [ ] **S** Create a Neon branch of prod; run the backend locally against it (profile with that `DATABASE_URL`); confirm `select current_database()` is the branch before any write.
 - [ ] **C** Point Ninjasu_Web `.env.local` at the local backend (not ngrok/prod). Admin host: serve the admin area on the admin host name the proxy expects (`isAdminHost`).
 - [ ] **C** Create two test users on the branch: a shop OWNER (shop with POS off) and a platform ADMIN (`PLATFORM_ADMIN_USER_IDS`). Dev OTP is 1234; test phone 9999999001.

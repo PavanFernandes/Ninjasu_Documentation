@@ -7,9 +7,9 @@ status: active
 apps: [rider, backend]
 module: "rider"
 anchors:
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/listener/DeliveryDispatchListener.java" }
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/listener/DeliveryRiderNotificationListener.java" }
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/service/impl/RiderServiceImpl.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/listener/DeliveryDispatchListener.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/listener/DeliveryRiderNotificationListener.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/service/impl/RiderServiceImpl.java" }
   - { repo: "Ninjasu_Rider_App", path: "usePushRegistration.ts" }
 verified_against: ""
 updated: 2026-08-13

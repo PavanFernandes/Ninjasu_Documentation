@@ -58,7 +58,7 @@ So in normal operation (stop/start the instance, reboot), nothing changes. The E
 ## Redeploy after a code change
 
 ```bash
-cd ~/Food-Ninja-Java-Backend
+cd ~/Ninjasu_Backend
 git pull
 docker build -t ninja-backend .
 docker stop ninja && docker rm ninja

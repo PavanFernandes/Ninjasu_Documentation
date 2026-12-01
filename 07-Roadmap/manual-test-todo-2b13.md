@@ -30,7 +30,7 @@ A Neon branch is an instant copy of the production database (copy-on-write, so i
 - [ ] **C** Test users on the branch: a platform ADMIN (`PLATFORM_ADMIN_USER_IDS`), a customer (test phone 9999999001, dev OTP 1234), two live shops with a menu (one with a required price group), one shop with NO assignment.
 - [ ] **C** Test from `feature/schedule-2b13` in backend and Ninjasu_Web.
 
-## B. SQL files, on the branch, in this order (folder `ninja delivery service java/db_manual/`)
+## B. SQL files, on the branch, in this order (folder `Ninjasu_Backend/db_manual/`)
 - [x] **S** (ran 2026-10-21 on endpoint ep-morning-violet-a1f3okbi, 94 orders; cards "No commission" + "Standard" both INR, 7 slabs, verified read-only) 1 `commission-rate-card-migration.sql` — runs without error; `select name, is_system_default from commission_rate_card` shows "No commission" (default) and "Standard"; `select count(*) from commission_slab` is 7 (1 + 6).
 - [ ] **S** Run file 1 a SECOND time: no error and the same counts (seeds are not duplicated).
 - [x] **S** 2 `commission-rate-card-assignment-migration.sql` (ran 2026-10-21).

@@ -1,13 +1,13 @@
 ---
 id: ""
 title: "Captain Ordering mobile — permission gating, device test checklist"
-summary: "Phone test plan for Food-Ninja-Frontend PR #26 (permission-based gating of the mobile POS). Expected buttons per role, edge cases, and what to do if a row fails. Not yet run."
+summary: "Phone test plan for Ninjasu_App PR #26 (permission-based gating of the mobile POS). Expected buttons per role, edge cases, and what to do if a row fails. Not yet run."
 type: how-to
 status: pending-device-test
 apps: [customer]
 module: "pos"
 anchors: []
-verified_against: "Food-Ninja-Frontend PR #26 @ cec9eaa; backend main @ b428324 (PermissionTemplates)"
+verified_against: "Ninjasu_App PR #26 @ cec9eaa; backend main @ b428324 (PermissionTemplates)"
 updated: 2026-10-08
 ---
 

@@ -95,10 +95,10 @@ Policy inputs: order type (Schedule never cash), the platform online flag (decid
 
 | # | Phase | Repo | Branch | Base | Notes |
 |---|---|---|---|---|---|
-| 2d.7a | `CashDue`, completion/DTO/push/force-complete use it, INV-1/3/5/7, tests | ninja delivery service java | - | feature/schedule | gates 3.3 |
-| 2d.7b | `PaymentPolicy`, `shops.cod_enabled`, INV-4/6 | ninja delivery service java | - | feature/schedule | read `service/fulfilment/*Policy` first; extend it if it fits |
+| 2d.7a | `CashDue`, completion/DTO/push/force-complete use it, INV-1/3/5/7, tests | Ninjasu_Backend | - | feature/schedule | gates 3.3 |
+| 2d.7b | `PaymentPolicy`, `shops.cod_enabled`, INV-4/6 | Ninjasu_Backend | - | feature/schedule | read `service/fulfilment/*Policy` first; extend it if it fits |
 | 2d.7c | Rider app: `cashDue`, "No cash to collect", no cash step at 0 | Ninjasu_Rider_App | - | - | app is untracked in git: put it under git first; ships WITH 2d.7a |
-| 2d.7d | Drop `deliveries.cod_amount`; D5 CHECK; optional D6 | ninja delivery service java | - | feature/schedule | hand-run SQL, after 2d.7a is deployed |
+| 2d.7d | Drop `deliveries.cod_amount`; D5 CHECK; optional D6 | Ninjasu_Backend | - | feature/schedule | hand-run SQL, after 2d.7a is deployed |
 
 Done when: 2d.7a merged into `feature/schedule`, tests green, a read-only Codex diff review reconciled, the 2d.7 row in `schedule-implementation-order.md` and `payment.md` updated, a new ADR written ("cash due derives from method and status"; ADR-0014 stays immutable with a link forward).
 
@@ -143,7 +143,7 @@ Done when: 2d.7a merged into `feature/schedule`, tests green, a read-only Codex 
 | EVOL-4 | split tender (online + cash on one order) | any wallet/coupon-as-cash/tip feature: needs an allocation ledger, `CashDue` is total-or-zero |
 | EVOL-6 | KNOWN, PRE-EXISTING (code review + Codex, 2026-11-05): two simultaneous staff force-completions of the same delivery can both pass the status check (the delivery is read before the order lock, and there is no version column), so the second overwrites the cash row and emits a second completion. The rider path is protected because completion clears the order OTP under the lock. | any change to the delivery locking, or before staff force-complete is used at volume; fix = re-read the delivery status after the order lock |
 | EVOL-5 | KNOWN GAP, accepted by Samivan 2026-11-04: nothing stops saving `cod_enabled = false` while the platform has online payment off, which leaves that shop unable to take orders. Unreachable today because 2d.7b adds only the column and the policy read, no toggle endpoint or screen, and a shop's flag can only change by SQL. The platform flag `app.payments.online-enabled` stays as it is. | the moment any endpoint, admin screen or web setting can change `cod_enabled`: add the save-time rejection (T14) in that same change; also before online payment is switched on or off in production |
-| D6 | rename `PaymentStatus.NONE` to something that cannot be read as "unpaid" (e.g. `NOT_APPLICABLE`). Blast radius is small: one Java default (`Order.java:178`), two TypeScript unions (`Food-Ninja-Frontend/src/features/orders/types.ts:27`, `Ninjasu_Web/src/features/shop/services/order.service.ts:57`) and one data update. Recommended as its own PR after 2d.7a, not inside it, so the money fix stays reviewable. | Samivan to decide |
+| D6 | rename `PaymentStatus.NONE` to something that cannot be read as "unpaid" (e.g. `NOT_APPLICABLE`). Blast radius is small: one Java default (`Order.java:178`), two TypeScript unions (`Ninjasu_App/src/features/orders/types.ts:27`, `Ninjasu_Web/src/features/shop/services/order.service.ts:57`) and one data update. Recommended as its own PR after 2d.7a, not inside it, so the money fix stays reviewable. | Samivan to decide |
 
 ## Decision history (do not build from this section)
 

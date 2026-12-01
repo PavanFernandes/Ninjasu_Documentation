@@ -15,4 +15,4 @@ Until then the single Neon database is used as a test database, because Food Nin
 - [ ] Add the production database host to `~/.claude/hooks/safety-guard.config.json` → `blockedHosts`, then pipe-test that a command naming it is denied.
 - [ ] Update memory `project_safety_and_test_lane` and `feedback_local_dev_is_not_isolated`: production is no longer usable as a test database.
 - [ ] Set up the masked `ai-dev` branch (reset from parent + mask script + branch-only login), if not already done.
-- [ ] If GitHub Pro is bought: enable branch protection on `main` for Food-Ninja-Java-Backend, Ninjasu_Web, Food-Ninja-Frontend and Ninjasu_Rider_App.
+- [ ] If GitHub Pro is bought: enable branch protection on `main` for Ninjasu_Backend, Ninjasu_Web, Ninjasu_App and Ninjasu_Rider_App.

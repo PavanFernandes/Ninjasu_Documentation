@@ -7,7 +7,7 @@ status: designing
 apps: [rider, backend, web]
 module: "rider"
 anchors:
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/listener/DeliveryDispatchListener.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/listener/DeliveryDispatchListener.java" }
   - { repo: "Ninjasu_Rider_App", path: "usePushRegistration.ts" }
 verified_against: ""
 updated: 2026-08-13

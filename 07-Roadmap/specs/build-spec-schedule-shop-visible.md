@@ -1,6 +1,6 @@
 # Build spec: Schedule shop-visible orders (backend, one PR)
 
-You are implementing, in the backend repo `ninja delivery service java` on branch `feature/schedule-shop-visible`. Edit files only; do not run git commands that change state, do not run Maven (it cannot run for you), do not touch any database. Read first: `../Ninjasu_Documentation/07-Roadmap/schedule-shop-visible-slice-plan.md` (v2) and the sections "Decision 2026-10-30", "Review 2026-10-30" and "Second pass" at the end of `schedule-2b8-2b10-plan.md`. This spec lists what to build; the plan has the why.
+You are implementing, in the backend repo `Ninjasu_Backend` on branch `feature/schedule-shop-visible`. Edit files only; do not run git commands that change state, do not run Maven (it cannot run for you), do not touch any database. Read first: `../Ninjasu_Documentation/07-Roadmap/schedule-shop-visible-slice-plan.md` (v2) and the sections "Decision 2026-10-30", "Review 2026-10-30" and "Second pass" at the end of `schedule-2b8-2b10-plan.md`. This spec lists what to build; the plan has the why.
 
 ## Ground rules
 - A "Schedule member" order is `order.getGroupId() != null`. Create ONE method for it (suggested `ScheduleMember.is(Order)` in `service/schedule/shop/`) and call it from every gate. Do not use `cartType` for this.

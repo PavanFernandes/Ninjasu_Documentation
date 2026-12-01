@@ -1,7 +1,7 @@
 ---
 id: ""
 title: "Customer App — Map of Content"
-summary: "Hub note for Food-Ninja-Frontend, linking to the domain rules, backend contracts, UX reviews, and ADRs relevant to the customer app."
+summary: "Hub note for Ninjasu_App, linking to the domain rules, backend contracts, UX reviews, and ADRs relevant to the customer app."
 type: reference
 status: active
 apps: [customer]
@@ -13,7 +13,7 @@ updated: 2026-07-11
 
 # Customer App — Map of Content
 
-**Food-Ninja-Frontend** — the customer-facing React Native (Expo) app: discover shops, browse
+**Ninjasu_App** — the customer-facing React Native (Expo) app: discover shops, browse
 menus, build a cart, check out, track orders, and (for `SHOP`-role users) the in-app seller area
 and captain-ordering (dine-in POS + KDS) surfaces that live in the same repo.
 

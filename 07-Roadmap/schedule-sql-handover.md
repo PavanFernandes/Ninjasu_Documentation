@@ -41,7 +41,7 @@ Expected today: the first four and `orders.ready_at` present; files 1 to 4 absen
 | 5 | `schedule-route-order-migration.sql` | backend branch `feature/schedule-route-order` (commit e0b54ee, not pushed) | files 2 and 3 | NOT RUN. Your 2026-11-21 attempt stopped at statement 2 because the batch tables did not exist; nothing was applied. Safe after file 2 |
 | 6 | `schedule-ops-refund-migration.sql` | backend branch `feature/schedule-ops5a-refund-funding` (commit a0eba69, not pushed) | the three `payment-refunds-*` files (refund base, group, lines) | NOT RUN. Run it again right after the backend with OPS-5a is live and before settlement is served |
 
-To read a file that is not on your current branch: `git show feature/schedule-route-order:db_manual/schedule-route-order-migration.sql` and `git show feature/schedule-ops5a-refund-funding:db_manual/schedule-ops-refund-migration.sql` (backend repo `ninja delivery service java`).
+To read a file that is not on your current branch: `git show feature/schedule-route-order:db_manual/schedule-route-order-migration.sql` and `git show feature/schedule-ops5a-refund-funding:db_manual/schedule-ops-refund-migration.sql` (backend repo `Ninjasu_Backend`).
 
 ## Check after each file (read-only; send me the output)
 - File 2: `SELECT to_regclass('public.schedule_batches'), to_regclass('public.schedule_batch_groups'), to_regclass('public.schedule_batch_events');` expect 3 names. `SELECT tgname FROM pg_trigger WHERE tgrelid = 'public.schedule_batch_events'::regclass AND NOT tgisinternal;` expect at least one append-only trigger.

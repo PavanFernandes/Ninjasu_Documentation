@@ -1,7 +1,7 @@
 # Schedule Phase 4 — Customer app plan (DRAFT v0.1, 2026-11-08)
 
 **Status:** draft, not reviewed. Reviews pending: /geld (API contracts), /devils-advocate (checkout money), Codex (read-only).
-**Repos:** Food-Ninja-Frontend (app) on branches `feature/schedule-4.x` off app `feature/schedule`; small backend additions on `feature/schedule-4b` off backend `feature/schedule`.
+**Repos:** Ninjasu_App (app) on branches `feature/schedule-4.x` off app `feature/schedule`; small backend additions on `feature/schedule-4b` off backend `feature/schedule`.
 **Read with:** [schedule-implementation-order.md](schedule-implementation-order.md) Phase 4, [schedule-2b5-cart-plan.md](schedule-2b5-cart-plan.md), [schedule-2b8-2b10-plan.md](schedule-2b8-2b10-plan.md), [schedule-2b6-holds-plan.md](schedule-2b6-holds-plan.md), [schedule-customer-app-orders-plan.md](schedule-customer-app-orders-plan.md) (My Orders, already built).
 
 **Exit (from the roadmap):** a customer schedules from two restaurants, pays once, sees fees, cancels before the cancel deadline, tracks.
@@ -140,7 +140,7 @@ Mandatory checks that fired: #3 (business logic in two places: cart vs checkout 
 - **Built:** `ScheduleQuoteService` (one quote for cart and checkout); Schedule cart gains `taxTotal`, `roundOff`, `payableTotal`, `members` (null while any selected line is not OK, on a LOCKED cart, or if the quote fails; the cart read never fails); open-checkout check before the cart-status check, with `UNRESOLVED_GROUP {groupId, holdExpiresAtMs, paymentInProgress, paymentStatus?}`; an expired hold is resolved inline through `GroupPaymentService.resolveOpenCheckout`, which asks Razorpay first (captured → settled, authorized/created → kept, failed/none → cancelled, gateway error → kept); `cancelCheckout` uses the same check; context `serverNowMs`; dish `customizable` + `unavailableAddonIds`. API-4 dropped.
 - **Verified:** `mvnw test -Dtest=!NinjaDeliveryServiceApplicationTests` = 2175 run, 0 failures (was 2157). Three mutations each caught by a named new test: authorized payment cancelled; PRICE_CHANGED line quoted; open-group check skipped.
 - **Not verified:** real database or real Razorpay; `/judge full` not run yet. `OrderAssembler.java` is 403 lines (over the 400 limit; it was 401 before this change).
-- **Contract for the app (add to `Food-Ninja-Frontend/skills/api_contracts.md` in 4.1):** the fields above; branch on `data.error`; send `payableTotal` back as `expectedPayableTotal`.
+- **Contract for the app (add to `Ninjasu_App/skills/api_contracts.md` in 4.1):** the fields above; branch on `data.error`; send `payableTotal` back as `expectedPayableTotal`.
 
 ## 6. Open decisions for Samivan
 - D1: accept 4.0 backend additions G1-G3 (recommended) vs app-side workarounds.

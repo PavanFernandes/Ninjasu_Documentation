@@ -8,7 +8,7 @@ apps: [rider, customer, web]
 module: "rider"
 anchors:
   - { repo: "Ninjasu_Rider_App", path: "app" }
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/service/impl/DeliveryServiceImpl.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/service/impl/DeliveryServiceImpl.java" }
 verified_against: "cc1ce62"
 updated: 2026-08-06
 ---
@@ -164,7 +164,7 @@ delivery yet) opens a dialog rendering the timeline. Also added the missing link
 not any deliveryId, so this new lookup is how the button finds one to open. Returns `null` (not a
 404) when no delivery exists yet, which is a normal pre-READY state, not an error.
 
-**Remaining:** the mobile seller panel (`Food-Ninja-Frontend`) has no equivalent button yet —
+**Remaining:** the mobile seller panel (`Ninjasu_App`) has no equivalent button yet —
 `ShopOrdersScreen.tsx` would need the same wiring. Not done, not blocking.
 
 ---

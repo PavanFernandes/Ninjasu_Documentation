@@ -7,9 +7,9 @@ status: active
 apps: [rider, customer, web]
 module: "rider"
 anchors:
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/listener/DeliveryDispatchListener.java" }
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/config/DeliveryOrderUniqueIndexRunner.java" }
-  - { repo: "ninja delivery service java", path: "src/main/java/com/example/ninja/service/impl/RiderServiceImpl.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/listener/DeliveryDispatchListener.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/config/DeliveryOrderUniqueIndexRunner.java" }
+  - { repo: "Ninjasu_Backend", path: "src/main/java/com/example/ninja/service/impl/RiderServiceImpl.java" }
   - { repo: "Ninjasu_Rider_App", path: "src/features/notifications/lib" }
 verified_against: "1d85a2b"
 updated: 2026-07-30
@@ -152,7 +152,7 @@ Keep both directions — zone-centric is better for bulk setup, shop-centric for
 Play policy effective **22 Jan 2025** revokes `USE_FULL_SCREEN_INTENT` from any app that is not a
 dialer, messenger, or alarm clock — and the system **silently downgrades** FSI to a heads-up
 banner rather than erroring. A delivery app does not qualify. This affects the rider offer ring
-**and the already-shipped shop order-alarm** (`Food-Ninja-Frontend/app/order-alarm.tsx`).
+**and the already-shipped shop order-alarm** (`Ninjasu_App/app/order-alarm.tsx`).
 → Do not depend on FSI. Ring via a high-priority notification + looping custom sound + vibration
 + ongoing notification. Treat the full-screen takeover as a bonus that may not fire.
 

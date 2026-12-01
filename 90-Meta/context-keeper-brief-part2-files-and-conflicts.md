@@ -21,7 +21,7 @@ updated: 2026-07-11
 
 | File | What it does |
 |---|---|
-| `ninja delivery service java/CLAUDE.md` | Backend-specific rules: response contract, S3 rule, coupling guard, logging standard, endpoint table |
+| `Ninjasu_Backend/CLAUDE.md` | Backend-specific rules: response contract, S3 rule, coupling guard, logging standard, endpoint table |
 | `entity/Item.java` | DB table `items`. No `price` column. Has `item_type` (FOOD/COMBO), `is_available`, `is_active`, `is_deleted` (soft delete), `discount_percent` (nullable). UUIDs everywhere. |
 | `entity/Shop.java` | DB table `shops`. Has `shop_type` (RESTAURANT/GROCERY), `owner_id`, delivery fields (`delivery_radius_km`, `delivery_provider`, `supports_pickup`), `opening_time`, `closing_time`, `status` (DRAFT/LIVE), coordinates. |
 | `entity/AddonGroup.java` | DB table `addon_groups`. Has `group_scope` (ITEM or SHARED enum), `is_required`. The scope is the pivot for all addon group business rules. |
@@ -52,7 +52,7 @@ updated: 2026-07-11
 
 | File | What it does |
 |---|---|
-| `Food-Ninja-Frontend/CLAUDE.md` | Frontend-specific rules: folder structure, color system, HTTP client rule, S3 image URL rule, error handling, auth flow, routing, coupling guard |
+| `Ninjasu_App/CLAUDE.md` | Frontend-specific rules: folder structure, color system, HTTP client rule, S3 image URL rule, error handling, auth flow, routing, coupling guard |
 | `src/lib/fetchFn.ts` | The **one and only HTTP client.** Signature: `fetchFn(path, method, payload?)`. Throws `ApiError` with `message` + `fieldErrors`. Never call `fetch` directly anywhere else. |
 | `src/store/useUserStore.ts` | Auth state — user object, token, role. Persisted via Zustand persist + AsyncStorage. |
 | `src/store/useRestaurantCartStore.ts` | **The active cart store for the restaurant vertical.** Holds `RestaurantCartItem[]` (selected addons, `unitPrice`, `totalPrice`, `cartKey`). Enforces one-shop-only rule: returns `'different_shop'` if adding from another shop. Cart key = `itemId::sortedAddonIds`. |
@@ -78,7 +78,7 @@ updated: 2026-07-11
 
 ### Backend Developer Agent
 Must read:
-- `ninja delivery service java/CLAUDE.md` — rules, response contract, S3 rule, coupling guard
+- `Ninjasu_Backend/CLAUDE.md` — rules, response contract, S3 rule, coupling guard
 - `ARCHITECTURE.md` — all [BACKEND] and [SHARED] principles
 - `Modules/menu.md` — business rules the backend must enforce in service layer
 - `entity/` — all entity classes (ground truth for DB schema)
@@ -89,7 +89,7 @@ Must read:
 
 ### Frontend Developer Agent
 Must read:
-- `Food-Ninja-Frontend/CLAUDE.md` — folder structure, color system, HTTP client, error handling, auth flow
+- `Ninjasu_App/CLAUDE.md` — folder structure, color system, HTTP client, error handling, auth flow
 - `ARCHITECTURE.md` — all [FRONTEND] and [SHARED] principles
 - `Modules/menu.md` — business rules you render/guard in UI
 - `src/store/useRestaurantCartStore.ts` — the active cart store (use this, not useCartStore)

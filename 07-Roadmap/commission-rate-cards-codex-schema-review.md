@@ -7,7 +7,7 @@ Read-only Codex run (codex-cli 0.155.1) on the working tree of backend `feature/
 FILES I READ:
 `Ninjasu_Documentation/07-Roadmap/commission-rate-cards-plan.md` (whole file, including Data model review); backend `AGENTS.md`; the five requested `db_manual/` SQL files; HEAD versions of the four changed SQL files; the requested entities, `OrderInvoiceSnapshot`, `OrderAssembler`, and `ScheduleSchemaGuard`; `OrderServiceImpl`, `PaymentServiceImpl`, `OrderInvoiceFactsRepository`, and `Delivery`. Git status and diffs were read. No files were changed and no database, network, or build command was run.
 
-Paths below are relative to `ninja delivery service java/`, except `plan:`.
+Paths below are relative to `Ninjasu_Backend/`, except `plan:`.
 
 ## Q1 — SQL correctness
 

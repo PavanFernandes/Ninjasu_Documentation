@@ -49,7 +49,7 @@ anchors:
 verified_against: af77a17   # code SHA this doc was last confirmed against
 ```
 
-`/sweep` (see `Food-Ninja-Frontend/skills/agents/vault_keeper.md`) for each doc with anchors:
+`/sweep` (see `Ninjasu_App/skills/agents/vault_keeper.md`) for each doc with anchors:
 
 1. **Anchor-existence gate first** — confirm each anchor path still exists at the sibling repo's
    HEAD (`git cat-file -e HEAD:<path>`, or `--follow` for renames). A missing anchor is reported

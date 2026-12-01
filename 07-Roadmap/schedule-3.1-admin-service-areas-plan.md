@@ -31,7 +31,7 @@ Out of 3.1: commission plans, audit view, Orders filters, dish price list, price
 
 ## Final design
 
-### Part A: backend (repo `ninja delivery service java`; branch `feature/schedule-3.1a-admin-area-reads` cut from fresh `origin/feature/schedule`; PR into `feature/schedule`)
+### Part A: backend (repo `Ninjasu_Backend`; branch `feature/schedule-3.1a-admin-area-reads` cut from fresh `origin/feature/schedule`; PR into `feature/schedule`)
 
 A1. **Read a shop's current area, admin only.** `GET /api/admin/shops/schedule-assignments` returns `[{shopId, shopName, shopStatus, serviceAreaId}]` for every non-DELETED shop, in `dto/admin` (new `ShopServiceAreaRowDto`). No field is added to `ShopDto` (the T2a-08 tripwire and the owner `PUT` body make that unsafe). One small list serves the area page's "shops in this area" and the picker's "currently in area X". Unpaginated; revisit above ~500 shops.
 A2. **Slot delete guard.** `deleteSlot` refuses with a 409 (as built: `message: "Conflict"`, `data` = `{CODE: text}`) when the slot is still active (`SLOT_ACTIVE`: deactivate first) or has ever been used: any `order_groups`, `service_area_slot_day`, `schedule_slot_freeze` or ticket-publication row references it (`SLOT_IN_USE`). Checks run inside the existing area-row-locked transaction. Deactivating first closes the race with new holds (a hold needs an active slot); the `order_groups` FK is the backstop, and `deleteSlot` catches a `DataIntegrityViolationException` and answers the same 409. Deactivating is the supported way to retire a used slot, allowed once no live order exists (A4): `ScheduleSlotFreezer` itself ignores `active`, but `DueSlotDays` schedules freezes for active slots only.

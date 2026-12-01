@@ -21,7 +21,7 @@ A customer who paid for a Schedule group (one payment, one member order per shop
 
 ## Today
 - `GET /api/orders` and `GET /api/orders/active` exclude every group member (`OrderRepository.java:60,73,106`), so a Schedule purchase never appears there.
-- `GET /api/schedule/groups/{groupId}` (`ScheduleGroupController.java:21`) returns payment state, deadlines and each member's shop, status and total to a customer who already holds the group id. No endpoint lists a customer's groups (`OrderGroupRepository` has four methods, none by customer). The customer app has no consumer of the group endpoints yet (searched `Food-Ninja-Frontend/src`), so its contract is free to change.
+- `GET /api/schedule/groups/{groupId}` (`ScheduleGroupController.java:21`) returns payment state, deadlines and each member's shop, status and total to a customer who already holds the group id. No endpoint lists a customer's groups (`OrderGroupRepository` has four methods, none by customer). The customer app has no consumer of the group endpoints yet (searched `Ninjasu_App/src`), so its contract is free to change.
 
 ## Proposed design (before review)
 1. New owner-scoped, paginated, newest-first list: `GET /api/schedule/groups`.

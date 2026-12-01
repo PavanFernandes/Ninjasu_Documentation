@@ -71,7 +71,7 @@ OTP_PHONE_PROVIDER=messagecentral        # admin login refuses 'dev'
 Then **delete the settings file** and keep the admin password in your password manager.
 
 ## 4. Merge order
-1. Mobile PR (Food-Ninja-Frontend #27) — independent, any time.
+1. Mobile PR (Ninjasu_App #27) — independent, any time.
 2. Backend PR #39 (mark ready) **and** web PR #33 together. The backend deploy takes about 2 minutes; the old admin pages stop working as soon as it is live.
 3. Watch the backend deploy: `docker logs ninja --tail 80` should show `Configured 1 platform admin user id(s)` and no `PLATFORM_ADMIN_PASSWORD_HASH is missing` error. A 502 for ~30 s right after deploy is just the container starting.
 
