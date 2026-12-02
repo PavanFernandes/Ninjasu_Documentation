@@ -212,6 +212,22 @@ New open decisions:
 
 Done and green locally: full suite 2639, 9/9 mutants killed, real-PostgreSQL repository sums and legacy sweeps.
 
+**Status 2026-12-01 (backend PR #114, merged into `feature/schedule`, 12f7489):**
+
+| # | Status |
+|---|---|
+| T3 | DONE: `RefundWebhookExtraPaymentDbTest` (real PostgreSQL): the processed webhook for an extra payment's refund is matched by gateway id and the order stays PAID; an unmatched processed refund is only logged |
+| T5 | DONE: `EatNowWebhookRaceDbTest` (real PostgreSQL, real threads): two captures racing on one never-paid order, automatic (through the signed webhook processor) and manual (through `adoptCaptured`), leave one owner and one refund for the loser; a second capture on a PAID or FAILED manual order is refunded against its own id. Mutation: replacing the row lock with a plain read fails the manual race test |
+| T6 | DONE: `ExtraCaptureOrderRefundDbTest` (real PostgreSQL, hand-run migration): partial unique index `ux_payment_refunds_obligation` and the retry after FAILED |
+| T10 | DONE and the gaps FIXED: `adoptCaptured` now locks the order and refunds any other captured payment against its own id in every state, and `ExtraCaptureOrderRefundServiceImpl` accepts manual orders in any state that stores a payment id; tests `OrderCaptureFailedKeepsPaymentIdDbTest`, `RefundLifecycleSupportPaymentIdTest`, and one contract test over the order and group services (`ExtraCaptureContractTest`). Schedule groups already refunded this way |
+| T9 | MOVED to [eatnow-pending-device-tests.md](eatnow-pending-device-tests.md) (phone), with the B2 real-money UPI run |
+| T1, T2, T4 | OPEN: Razorpay test mode through the admin web (needs the OTP login) |
+| T7 | OPEN: Samivan runs the read-only Neon audit (expect 0) |
+| T8 | OPEN: needs a test-mode Razorpay linked account |
+| T11 | OPEN: design first (an admin-visible record for unrefundable extra captures) |
+
+Open follow-ups found by the independent review (both older than #114, applied to automatic orders too): `EatNowReconciliation.reconcileOrder` confirms only the first captured payment of an order whose webhooks were missed; a captured payment's amount and Razorpay order are not validated at confirm.
+
 | # | Test | Where | Why it matters |
 |---|---|---|---|
 | T1 | Pay an already-paid Eat Now order a second time in Razorpay TEST mode; confirm what Razorpay does (immediate auto-refund, or a second captured payment and a webhook) | device / test mode (C4 E0 check, never run) | If Razorpay always auto-refunds, the new path rarely fires; if not, this is the real proof |
