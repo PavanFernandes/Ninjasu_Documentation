@@ -2,7 +2,7 @@
 
 Samivan's rule (2026-12-02): first build the system end to end, so people can order and get their food delivered. Gaps that need a business rule or a contract clause are accepted for now and listed here. He revisits this file and closes them later. Add a row whenever a gap is knowingly parked; delete a row when it is closed (record the decision where it belongs).
 
-Status: **Parked** (accepted gap) · **Default taken** (built the recommended way; revisit if it hurts) · **Unverified** (believed true, not checked in code).
+Status: **Parked** (accepted gap) · **Fixed** (built later; PR named) · **Default taken** (built the recommended way; revisit if it hurts) · **Unverified** (believed true, not checked in code).
 
 ## Eat Now: order response (auto-accept, decline, follow-ups)
 
@@ -44,9 +44,9 @@ Decided: orders are accepted by default ("Auto-accept orders" switch in shop set
 | S20 | Web Schedule menu (5.1) judge Lows left: all dish rows re-render on each keystroke of the Add field; one full menu reload per stepper tap; the save-error line sits above the list (can be off-screen); "1e2" is accepted as 100 | Judge quick 2026-12-03 | Parked |
 | S21 | Slot Ready response: `remaining` counts orders not yet accepted (contract), so an order whose Ready timed out stays ACCEPTED but is in neither `done` nor `remaining`. Rule for 5.6: the card decides "All ready" from the live order statuses, never from `remaining` | Codex re-review 2026-12-03 | Parked, rule set for 5.6 |
 | S22 | Slot Accept: an order the customer cancelled before Accept loaded the slot is not listed in `skipped` (the ticket source excludes voided reservations); it still shows as a cancel amendment on the ticket | Codex re-review 2026-12-03 | Parked |
-| S23 | Admin order cancel (5.5/5.6): the reason picker shows only on SCHEDULED rows; the admin order DTO has no fulfilment type, so a Schedule order in another non-final state (ACCEPTED, READY) cannot be cancelled from the admin orders list | Found in 5.6 review 2026-12-04 | Parked |
-| S24 | Shop Schedule orders page (5.7 browser round): the date picker opens empty (`mm/dd/yyyy`) instead of showing today's service date; the board itself loads today | Found 2026-12-04 | Parked (Low) |
-| S25 | Slot actions say "Last action updated N · 0 still awaiting acceptance at that point" after Mark all ready too; the second half only means something after Accept all | Found 2026-12-04 | Parked (Low, copy) |
+| S23 | Admin order cancel (5.5/5.6): the reason picker shows only on SCHEDULED rows; the admin order DTO has no fulfilment type, so a Schedule order in another non-final state (ACCEPTED, READY) cannot be cancelled from the admin orders list | Found in 5.6 review 2026-12-04 | Fixed 2026-12-05 (backend #124, web #60: the order DTO carries `fulfilmentType`) |
+| S24 | Shop Schedule orders page (5.7 browser round): the date picker opens empty (`mm/dd/yyyy`) instead of showing today's service date; the board itself loads today | Found 2026-12-04 | Fixed 2026-12-05 (web #61) |
+| S25 | Slot actions say "Last action updated N · 0 still awaiting acceptance at that point" after Mark all ready too; the second half only means something after Accept all | Found 2026-12-04 | Fixed 2026-12-05 (web #62) |
 | S16 | No "Ninjasu keeps ₹X, you get ₹Y" line and no rupee amounts on the kitchen screen until finance approves the payout wording (GST on commission) | Hidden | Parked |
 
 ## Dine-in
