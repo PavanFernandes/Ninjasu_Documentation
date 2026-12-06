@@ -8,7 +8,7 @@ One owner per cross-cutting job, per repo. Read by `/gcp` step 8b (grep the job'
 
 | Job | Owner | Contract | Known copies (merge targets) |
 |---|---|---|---|
-| money display | `src/utils/formatCurrency.ts` `formatCurrency(amount, currency='INR', { nullText = '' })`; `formatCurrencyOrDash(amount, currency)` for server money that can be absent | amount is a number or numeric string; null, undefined or NaN -> `nullText`; rounds to 2 decimals first, then a whole number shows no decimals, else 2; symbol map INR/USD/EUR, else the code and a space; `currency` null prints no symbol | none: the cart and Schedule `formatMoney` copies were merged in PR3. The rest are Intentional variants below |
+| money display | `src/utils/formatCurrency.ts` `formatCurrency(amount, currency='INR', { nullText = '' })`; `formatCurrencyOrDash(amount, currency)` for server money that can be absent; on screen use `src/shared/components/Money.tsx` (`<Money amount currency variant?>`, Inter only: DM Sans draws the rupee sign differently); a rupee sign inside any DM Sans `AppText` (body, bodyMedium, caption) is set in the matching Inter weight by `AppText` itself, so a sentence with an amount in it needs no extra component; a standalone amount uses an Inter variant (`price`, `label`) and carries no `fontWeight` (Android fakes bold on a custom font) | amount is a number or numeric string; null, undefined or NaN -> `nullText`; rounds to 2 decimals first, then a whole number shows no decimals, else 2; symbol map INR/USD/EUR, else the code and a space; `currency` null prints no symbol | none: the cart and Schedule `formatMoney` copies were merged in PR3. The rest are Intentional variants below |
 | money arithmetic (paise) | `src/utils/money.ts` (`toPaise`, `paiseToRupees`, `parseRupeesToPaise`, `paiseToInputText`) | integer paise; parse returns null on bad text | none found |
 | device time zone | `src/utils/deviceTimeZone.ts` `deviceTimeZone()` | `Intl.DateTimeFormat().resolvedOptions().timeZone` | none |
 | Schedule dates and clock times | `src/shared/utils/dateTimeFormat.ts` (`formatServiceDate`, `formatSlotTime`, `formatClockTime(epochMs, timeZone)`) | formats in the zone it is given and never reads the device zone itself | date formatting also in `src/features/orders/refundCopy.ts`, `src/features/pos/components/CheckBillScreen.tsx`, `src/features/pos/components/PosHistoryScreen.tsx` (not yet compared) |
@@ -21,7 +21,6 @@ One owner per cross-cutting job, per repo. Read by `/gcp` step 8b (grep the job'
 
 | Name and paths | Why it stays different |
 |---|---|
-| `formatMoney` in `src/features/orders/components/OrderSummaryCard.tsx` | INR only; `toFixed(2)` with a trailing `.00` stripped and no rounding step. Merging changes how an order's bill reads; compare against the owner before merging |
 | `formatMoney` in `src/features/admin/components/ShopOrdersScreen.tsx` | whole rupees (`toFixed(0)`) on purpose in the admin order list |
 | `fmtPrice` in `src/features/restaurant/components/{CompactHeader,MoreInfoView,RestaurantInfoBlock}.tsx` | whole rupees for fees and minimums; a fractional fee rounds |
 | `formatPrice` in `src/features/admin/components/ItemViewModal.tsx`, `src/shared/components/ItemDetailSheet.tsx` | whole or 2 decimals with no rounding step; INR only |
