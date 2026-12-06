@@ -58,6 +58,8 @@ Checks: backend `test-compile`, `test-related` (234) and the whole batch package
 
 ## Tests
 
-Per slice: touched tests + `scripts/test-related.mjs`. Not yet done: one phone round across the rider and customer apps
-(include: a batch push opens the batch screen, drop point note and slot time show, a failed drop removes the code from
-the customer's screen), judge quick on slice 6.5 before merging it, and judge full before anything goes to `main`.
+Per slice: touched tests + `scripts/test-related.mjs`. Phone round run 2026-12-06 on the scratch stack: per-check results
+in [`schedule-phone-round-ledger.md`](../schedule-phone-round-ledger.md) (drop point note and slot time show, a failed drop
+removes the code, a successful drop with the right code, all PASS). Still open: a batch push opening the batch screen (needs a
+real FCM build), the rider keyboard fix re-checked on a real batch (ledger R7), judge quick on slice 6.5 before merging it, and
+judge full before anything goes to `main`.
