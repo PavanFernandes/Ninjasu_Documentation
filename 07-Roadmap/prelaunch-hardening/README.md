@@ -50,6 +50,23 @@ Update this table whenever a tracker row changes state.
 
 **7. Launch readiness.** Alerts with an owner, kill switches and retention rules, a full staging round including the oldest supported app build, `/judge project` again against the baseline, a multi-agent `/security-review`, and `/gcp judge deep` before the first prod promote.
 
+## Work order (Samivan, 2026-12-07)
+
+The findings are worked one at a time, in this order. Each fix carries its own regression test. Samivan builds each slice in Antigravity, and Claude reviews it before its PR merges.
+
+1. **Security, plus F13 (DO NOW):** F1, F3, F2, F13, F8, F4, F5, F6, F7, F10, F11, F9. F12 is deferred until signup opens beyond the pilot shops.
+2. **Reuse, those that remove bugs first:** F43 (also fixes F18 and F20), F41 (also fixes F30), F36, F37, F38, F39, F40, F42, F44, F45, F46, F47, F48. F49 is deferred until the envelope shape next changes. Each reuse PR first adds a test that pins today's behaviour of the copies, then merges them.
+3. **Correctness, grouped by the shared fix:**
+   - retries: F14, F15, F34, F24, F28
+   - races: F16, F22, F26, F29
+   - money: F25, F27, F23
+   - App and Web screens: F17, F19, F21, F32, F33
+   - inputs: F31 (F30 should already be closed by F41)
+   - F35 is deferred until POS gets per-route permissions
+4. **Tests:** F57 can go in any time as report-only. Then F50 and F51, partly started by the security fixes. Then F52, F53, F54, F55, F56.
+
+The phase tasks (P1.x to P7.x) are scheduled around this list as the phases come up.
+
 ## Decisions
 
 | # | Decision | Recommendation | Answer |
@@ -70,6 +87,7 @@ Update this table whenever a tracker row changes state.
 Every hardening change is marked, so the work can be counted and reviewed later and turned into a skill or a `/judge` mode.
 
 - **Integration branch:** `feature/hardening`, cut from `origin/feature/schedule` in each repo that gets hardening work (the docs repo has no `feature/schedule`, so docs PRs go to `main`). Slices merge into it. One final PR takes it into `feature/schedule`, which reaches `main` after the Schedule Phase 7 round.
+- **Until every phase is finished,** every slice branches from a fresh `origin/feature/hardening`, and its PR merges into `feature/hardening`. Nothing merges into `feature/schedule` or `main` directly. Each repo's `feature/hardening` is kept current by merging `origin/feature/schedule` into it at least once a week, and before every review.
 - **Slice branch:** `hardening/p<phase>-<finding or task>-<short-name>`, for example `hardening/p3-f1-guest-join-code`.
 - **PR title and commit subject:** the standard `<type>(<scope>): <summary>` with a tag at the end, for example `fix(guest): require the join code on session start [hardening F1]`. Use the tag `[hardening P1.3]` for a phase task with no finding ID.
 - **Label:** `hardening` on every PR, so `gh pr list --label hardening --state all` lists the whole program.
