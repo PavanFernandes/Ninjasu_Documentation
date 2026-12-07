@@ -65,6 +65,8 @@ The findings are worked one at a time, in this order. Each fix carries its own r
    - F35 is deferred until POS gets per-route permissions
 4. **Tests:** F57 can go in any time as report-only. Then F50 and F51, partly started by the security fixes. Then F52, F53, F54, F55, F56.
 
+**Batching (Samivan, 2026-12-08), replaces "one slice at a time" for everything not yet merged:** the rest of step 1 (FU3, R2, F2 once decided), all of step 2 (reuse) and all of step 3 (correctness) are built as one batch and closed in a single PR per repo (Backend, Web, App, Rider), each into `feature/hardening`, merged together after review. Inside the batch: one commit per finding or shared fix, each with its failing-before test; reuse commits pin today's behaviour first; `/judge quick` on the whole batch diff, `/gcp judge full` before merge. Step 4 (tests) is not yet placed in the batch: ask Samivan. The Phase 3 line "one PR per bug or root cause" no longer applies to this batch.
+
 The phase tasks (P1.x to P7.x) are scheduled around this list as the phases come up.
 
 ## Decisions
@@ -117,6 +119,7 @@ One line per milestone, newest last.
 - 2026-12-07: merged into feature/hardening: F1 (BE #126, Web #63), F7 (BE #127), F5 (BE #128), F9 (App #66, Rider #11). CI green, /judge quick scripts clean (flags pre-existing).
 - 2026-12-08: second batch reviewed, 3 issues fixed (F13 tripwire by Claude; F10 offline race and F3 signup 409 by Codex), merged into feature/hardening: F4 #129, F13 #130, F6 #131, F8 #132, F10 BE #133 + Rider #12, F3 BE #134 + Rider #13. Open: F11 rebase, FU3 nit, F2. Review: [reviews/2026-12-08-followups2-review.md](./reviews/2026-12-08-followups2-review.md).
 - 2026-12-08 (later): F11 rebased by Antigravity (814fb37), reviewed by Claude: production diff correct; 94 related tests green; one cleanup (dropped the duplicated `scopedItems` list, a missing id now caught by a size check). Merged as BE #135 into `feature/hardening` (5303e2f), CI green. Not in F11's scope, left as is: `DeliveryCreation.requireAssignable` / `assignDelivery` still answer "Order does not belong to this shop" (400) for a foreign order, pinned by `DeliveryServiceImplCashTest` and `DeliveryCreationTest`; decide whether it joins F11 (Samivan). Open: FU3 nit, F2, then F14+.
+- 2026-12-08: Samivan changed the cadence: one big batch (remaining security, all reuse, all correctness) closed in a single PR per repo instead of small slices. See "Batching" under Work order. Next: batch plan, then his yes.
 
 ## Pending code-map entries (add to Ninjasu_App skills/code_map.md on a non-slice branch)
 
