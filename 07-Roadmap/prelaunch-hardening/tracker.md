@@ -58,19 +58,19 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 
 | ID | Sev | Lens | Finding | Triage | Effort | Phase | Status | PR(s) |
 |---|---|---|---|---|---|---|---|---|
-| F1 | Critical | security | Guest start bypasses the join code on an approved check | DO NOW | S | 3 | reviewed: merge (R6 Web follow-up) | review 2026-12-07 |
+| F1 | Critical | security | Guest start bypasses the join code on an approved check | DO NOW | S | 3 | ready to merge (Backend + Web R6 done) | follow-ups review 2026-12-07 |
 | F2 | High | security | Backend env file with an AWS-key-shaped value is tracked in git | DO NOW | S | 1 | open | |
-| F3 | High | security | Public rider signup grants RIDER and returns an existing account's profile | DO NOW | S | 3 | open | |
-| F4 | High | security | Request bodies have no byte limit before binding (public webhook, guest orders, payment verify) | SCHEDULE | S | 3 | reviewed: merge (R7 suggested) | review 2026-12-07 |
-| F5 | High | security | Order history and POS list endpoints take caller-controlled page sizes and unpaged ranges | SCHEDULE | S | 3 | reviewed: fix R3 first | review 2026-12-07 |
+| F3 | High | security | Public rider signup grants RIDER and returns an existing account's profile | DO NOW | S | 3 | built, unreviewed: waits on decision | follow-ups review 2026-12-07 |
+| F4 | High | security | Request bodies have no byte limit before binding (public webhook, guest orders, payment verify) | SCHEDULE | S | 3 | fix FU1 (bypass POST forms only) | follow-ups review 2026-12-07 |
+| F5 | High | security | Order history and POS list endpoints take caller-controlled page sizes and unpaged ranges | SCHEDULE | S | 3 | ready to merge (R3 done; FU3 nit) | follow-ups review 2026-12-07 |
 | F6 | High | security | Guest and staff KOT submissions have no cap on lines, add-ons or total quantity per item | SCHEDULE | S | 3 | reviewed: merge before F11 | review 2026-12-07 |
 | F7 | High | security | Schedule checkout hashes unchecked decimal and id values before any validation | SCHEDULE | S | 3 | reviewed: merge (R9 deploy note) | review 2026-12-07 |
 | F8 | High | security | A completed delivery still exposes the rider's live location to the customer | SCHEDULE | S | 3 | reviewed: merge before F11 | review 2026-12-07 |
-| F9 | Medium | security | Phone numbers, emails and precise coordinates are written to logs | SCHEDULE | S | 3 | reviewed: merge (R8 follow-up) | review 2026-12-07 |
-| F10 | Medium | security | Rider duty endpoints ignore the active device claim | SCHEDULE | M | 3 | reviewed: BLOCKED on R1 decision | review 2026-12-07 |
+| F9 | Medium | security | Phone numbers, emails and precise coordinates are written to logs | SCHEDULE | S | 3 | ready to merge (App R8 done) | follow-ups review 2026-12-07 |
+| F10 | Medium | security | Rider duty endpoints ignore the active device claim | SCHEDULE | M | 3 | BLOCKED: FU4 (R1 rework 2 of 8 done) | follow-ups review 2026-12-07 |
 | F11 | Medium | security | Out-of-scope ids answer with distinguishable errors | SCHEDULE | M | 3 | reviewed: merge after F6, F8 (R4, R5) | review 2026-12-07 |
 | F12 | Medium | security | Remaining authenticated inputs without caps (cart add-ons, cart lines, test push, route response, slot count) | DEFER | M | 3 | open | |
-| F13 | High | correctness | Concurrent POS voids credit stock twice | DO NOW | S | 3 | reviewed: merge (R2 in P2.2) | review 2026-12-07 |
+| F13 | High | correctness | Concurrent POS voids credit stock twice | DO NOW | S | 3 | fix FU2 (R12 check lock not built) | follow-ups review 2026-12-07 |
 | F14 | High | correctness | KOT retries mint a fresh idempotency key (guest, staff, Web guest, App fireKot) | SCHEDULE | M | 3 | open | |
 | F15 | High | correctness | Add-on create and Eat Now cart add claim the idempotency key after the write | SCHEDULE | M | 3 | open | |
 | F16 | High | correctness | Concurrent Eat Now adds overwrite each other's quantity | SCHEDULE | S | 3 | open | |
