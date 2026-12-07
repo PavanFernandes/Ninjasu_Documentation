@@ -20,7 +20,7 @@ Update this table whenever a tracker row changes state.
 | 0 | Baseline and decisions | in progress | baseline judge, research Q1 to Q4, decisions D1 to D4 | baseline judge |
 | 1 | Safety net | not started | P1.1 to P1.6, F2, F57 | 0 |
 | 2 | Tests on money and order-status flows | not started | P2.1 to P2.4, F50 to F56 | 0 |
-| 3 | Fix confirmed bugs | not started | F1, F3 to F35 (F1, F3, F13 are DO NOW) | 0 |
+| 3 | Fix confirmed bugs | in progress (10 slices reviewed, none merged) | F1, F3 to F35 (F1, F3, F13 are DO NOW) | 0 |
 | 4 | Reuse: one owner per rule | not started | P4.x, F36 to F49 | 0 |
 | 5 | Global and white-label one-way doors | not started | P5.1 to P5.7 | 0 |
 | 6 | Enforcement and AI speed | not started | P6.1 to P6.5 | 0 |
@@ -111,3 +111,4 @@ One line per milestone, newest last.
 
 - 2026-12-06: audit (6 Codex passes and Claude checks) and draft 8-phase plan.
 - 2026-12-07: Phase 0 baseline `/judge project` done: 57 findings (1 Critical, 26 High, 30 Medium) across 10 units in 4 repos. Tracker created.
+- 2026-12-07: first Antigravity batch reviewed: F1, F4 to F11, F13 (12 slices, Backend, App, Rider). All tests re-run green. F10 blocked on R1 (rider lockout), F5 needs R3 (KDS feed). Review: [reviews/2026-12-07-security-batch.md](./reviews/2026-12-07-security-batch.md).
