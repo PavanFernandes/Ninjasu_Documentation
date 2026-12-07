@@ -72,6 +72,7 @@ The phase tasks (P1.x to P7.x) are scheduled around this list as the phases come
 | # | Decision | Recommendation | Answer |
 |---|---|---|---|
 | B1 | Which branch `feature/hardening` starts from in each repo | from `feature/schedule` | **from `feature/schedule`** (Samivan, 2026-12-07); a fix live in production today goes to `main` separately, only on his explicit go |
+| B2 | At the end: `feature/hardening` → `main` directly, or `feature/hardening` → `feature/schedule` → `main` | whichever finishes last carries the other. Going straight to `main` only if `feature/hardening` holds the latest `feature/schedule`, Schedule work has stopped, both Phase 7 rounds passed, the deploy SQL runs in order first, and the Schedule branching policy doc is updated. Never merge `feature/schedule` to `main` early to start hardening from `main`. | decide at the end |
 | D1 | Shared TypeScript types: generate into each repo, or a monorepo | generate into each repo, no repo moves before launch | open |
 | D2 | Confirm the Phase 5 global list | confirm all; the minimum app version is the real one-way door | open |
 | D3 | Staff screens stay in the customer app for launch | keep for launch, plan a separate staff app after | open |
