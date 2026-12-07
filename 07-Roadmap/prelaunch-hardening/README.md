@@ -134,3 +134,7 @@ One line per milestone, newest last.
 - Web `CheckHistory.tsx`: POS check history caller (from/to, size 20).
 - Rider `src/features/notifications/lib/registerDevice.ts`: push registration, `waitForPushRegistration`, device id.
 - Rider `app/(auth)/signup.tsx`: signup → OTP; a 409 continues to OTP (F3).
+- Rider `package.json` `jest` + `npm test` (jest-expo, `@/` alias, tsconfig `types: ["jest"]` because TypeScript 6 loads no `@types` by default); tests in `__tests__/lib/fetchFn.test.ts` and `__tests__/rider/deliveryOtp.test.ts`. Rider `src/lib/fetchFn.ts` also exports `fetchWithDeadline` for non-API requests (presigned upload).
+- App `__tests__/store/useUserStore.test.ts`: real-store tests for `clearUserData(expectedToken)` (late 401 must not end a newer sign-in).
+- Web `src/shared/hooks/useBusinessToday.ts`: live business-day Date for open screens (rolls at the shop's cutoff).
+- Hardening batch state and the list of what is still to build: `batch-plan.md` in this folder.
