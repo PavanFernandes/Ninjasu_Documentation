@@ -1,0 +1,117 @@
+# Hardening tracker
+
+Plan, rules and decisions: [README.md](./README.md). Full evidence for each finding: [the Phase 0 report](../prelaunch-phase0-judge-report.md).
+
+**Status values:** `open` → `in progress` → `PR open` → `merged` (into `feature/hardening`) → `shipped` (reached `main`). Also `deferred` (with a reason) and `won't fix` (with a reason).
+
+**When a row changes:** set Status, put the PR link in PR(s) (for example `BE #130`), update the status board in the README, and add a line to its progress log when a phase step finishes.
+
+## Phase tasks
+
+| ID | Phase | Task | Status | PR(s) |
+|---|---|---|---|---|
+| P0.1 | 0 | Baseline `/judge project` on the ordering journey and restaurant side | done 2026-12-07 | report |
+| P0.2 | 0 | Research Q1: Spring Modulith or ArchUnit, plus frontend boundary tool (Claude + Codex) | open | |
+| P0.3 | 0 | Research Q2: OpenAPI-to-TypeScript generator (Claude + Codex) | open | |
+| P0.4 | 0 | Research Q3: gate prod on local checks for the exact commit (Claude + Codex) | open | |
+| P0.5 | 0 | Research Q4: test strategy for money and order-status flows (Claude + Codex) | open | |
+| P0.6 | 0 | Write the research verdicts as good-coding-practice rules | open | |
+| P0.7 | 0 | Close decisions B1, D1 to D4, F2, F3, F57 | open | |
+| P1.1 | 1 | Secrets: untrack `.env`, rotate keys, block secret commits (with F2) | open | |
+| P1.2 | 1 | Staging on Render with its own database | open | |
+| P1.3 | 1 | Local Docker gate that leaves a receipt for the exact commit | open | |
+| P1.4 | 1 | Deploy promotes the exact tested image and refuses one without a receipt | open | |
+| P1.5 | 1 | Flyway replaces `ddl-auto=update`, the `db_manual` SQL and the startup DDL runners; rehearsed on a copy of the data | open | |
+| P1.6 | 1 | Backup restore drill | open | |
+| P2.1 | 2 | Order-status transition tests (every legal and illegal move) | open | |
+| P2.2 | 2 | Race tests: two requests on one order at once | open | |
+| P2.3 | 2 | Paise math tests | open | |
+| P2.4 | 2 | Saved OpenAPI baseline plus a breaking-change diff | open | |
+| P3.1 | 3 | JVM memory flags in the Dockerfile | open | |
+| P3.2 | 3 | Isolate `NinjaDeliveryServiceApplicationTests` from prod Neon | open | |
+| P3.3 | 3 | App shows Decline without `ONLINE_ORDERS_DECLINE`, and staff then get signed out (with F20) | open | |
+| P3.4 | 3 | KOT period key uses the calendar date while bills use the business day | open | |
+| P4.1 | 4 | Server-owned `allowedActions` and one guarded status writer | open | |
+| P4.2 | 4 | Generated TypeScript types in each frontend (per D1 and Q2) | open | |
+| P4.3 | 4 | Dead code removal | open | |
+| P4.4 | 4 | Minimal springdoc annotations so the API description is accurate | open | |
+| P5.1 | 5 | Phones stored as E.164 | open | |
+| P5.2 | 5 | Time zone per shop (IANA name) | open | |
+| P5.3 | 5 | Instants in UTC | open | |
+| P5.4 | 5 | Currency on each order | open | |
+| P5.5 | 5 | `/api/v1`, error codes and frozen enums | open | |
+| P5.6 | 5 | Minimum app version (force update) in App and Rider | open | |
+| P5.7 | 5 | Brand config for rebrandable frontends | open | |
+| P6.1 | 6 | Backend boundary checks (per Q1) | open | |
+| P6.2 | 6 | Frontend ESLint boundaries | open | |
+| P6.3 | 6 | Split the 146 KB code map | open | |
+| P6.4 | 6 | Put the root AI setup (root CLAUDE.md, `.claude` hooks) under version control | open | |
+| P6.5 | 6 | Prune MEMORY.md | open | |
+| P7.1 | 7 | Alerts with an owner (5xx and latency, JVM memory and restarts, DB pool, stuck orders, webhook and refund failures) | open | |
+| P7.2 | 7 | Kill switches for risky writes; retention for OTPs, location history and logs | open | |
+| P7.3 | 7 | Full staging round including the oldest supported app build | open | |
+| P7.4 | 7 | `/judge project` again against the baseline, multi-agent `/security-review`, `/gcp judge deep` | open | |
+
+## Findings from the Phase 0 baseline
+
+Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness and security → 3, reuse (F36 to F49) → 4. **DO NOW** rows (F1, F2, F3, F13) are worked first, ahead of the phase order.
+
+| ID | Sev | Lens | Finding | Triage | Effort | Phase | Status | PR(s) |
+|---|---|---|---|---|---|---|---|---|
+| F1 | Critical | security | Guest start bypasses the join code on an approved check | DO NOW | S | 3 | open | |
+| F2 | High | security | Backend env file with an AWS-key-shaped value is tracked in git | DO NOW | S | 1 | open | |
+| F3 | High | security | Public rider signup grants RIDER and returns an existing account's profile | DO NOW | S | 3 | open | |
+| F4 | High | security | Request bodies have no byte limit before binding (public webhook, guest orders, payment verify) | SCHEDULE | S | 3 | open | |
+| F5 | High | security | Order history and POS list endpoints take caller-controlled page sizes and unpaged ranges | SCHEDULE | S | 3 | open | |
+| F6 | High | security | Guest and staff KOT submissions have no cap on lines, add-ons or total quantity per item | SCHEDULE | S | 3 | open | |
+| F7 | High | security | Schedule checkout hashes unchecked decimal and id values before any validation | SCHEDULE | S | 3 | open | |
+| F8 | High | security | A completed delivery still exposes the rider's live location to the customer | SCHEDULE | S | 3 | open | |
+| F9 | Medium | security | Phone numbers, emails and precise coordinates are written to logs | SCHEDULE | S | 3 | open | |
+| F10 | Medium | security | Rider duty endpoints ignore the active device claim | SCHEDULE | M | 3 | open | |
+| F11 | Medium | security | Out-of-scope ids answer with distinguishable errors | SCHEDULE | M | 3 | open | |
+| F12 | Medium | security | Remaining authenticated inputs without caps (cart add-ons, cart lines, test push, route response, slot count) | DEFER | M | 3 | open | |
+| F13 | High | correctness | Concurrent POS voids credit stock twice | DO NOW | S | 3 | open | |
+| F14 | High | correctness | KOT retries mint a fresh idempotency key (guest, staff, Web guest, App fireKot) | SCHEDULE | M | 3 | open | |
+| F15 | High | correctness | Add-on create and Eat Now cart add claim the idempotency key after the write | SCHEDULE | M | 3 | open | |
+| F16 | High | correctness | Concurrent Eat Now adds overwrite each other's quantity | SCHEDULE | S | 3 | open | |
+| F17 | High | correctness | App cart snapshots commit out of order | SCHEDULE | M | 3 | open | |
+| F18 | High | correctness | Rider app HTTP requests have no application deadline | SCHEDULE | S | 3 | open | |
+| F19 | Medium | correctness | App Eat Now add failure leaves the optimistic quantity applied | SCHEDULE | S | 3 | open | |
+| F20 | Medium | correctness | A late 401 or 403 signs out a newer session (App and Rider) | SCHEDULE | S | 3 | open | |
+| F21 | Medium | correctness | App write requests have no timeout | SCHEDULE | M | 3 | open | |
+| F22 | Medium | correctness | Guest mutations act on check state loaded before the lock | SCHEDULE | S | 3 | open | |
+| F23 | Medium | correctness | Voiding an untracked sale can credit a later tracked batch | SCHEDULE | M | 3 | open | |
+| F24 | Medium | correctness | An additive restock retry applies twice | SCHEDULE | S | 3 | open | |
+| F25 | Medium | correctness | Reconciliation drops extra captured payments | SCHEDULE | M | 3 | open | |
+| F26 | Medium | correctness | Two checkouts can consume the same cart | SCHEDULE | S | 3 | open | |
+| F27 | Medium | correctness | An ambiguous refund can be resent after the lease expires | SCHEDULE | M | 3 | open | |
+| F28 | Medium | correctness | Schedule checkout retry can create a second Razorpay order | SCHEDULE | M | 3 | open | |
+| F29 | Medium | correctness | A stale delivery transition can undo a committed staff cancellation | SCHEDULE | S | 3 | open | |
+| F30 | Medium | correctness | Mapped column widths are not validated, so oversized input returns a 500 | SCHEDULE | S | 3 | open | |
+| F31 | Medium | correctness | Rider location ping accepts out-of-range coordinates | SCHEDULE | S | 3 | open | |
+| F32 | Medium | correctness | Cart snapshots are shared across account transitions in the App | SCHEDULE | S | 3 | open | |
+| F33 | Medium | correctness | Web guest storage fallback can restore the previous table's token | SCHEDULE | S | 3 | open | |
+| F34 | Medium | correctness | Cart add retries are not idempotent when the key is missing or regenerated | SCHEDULE | S | 3 | open | |
+| F35 | Medium | correctness | POS nested and takeaway routes ignore the parent check and order type | DEFER | S | 3 | open | |
+| F36 | High | reuse | The business day and time zone have no single owner | SCHEDULE | M | 4 | open | |
+| F37 | High | reuse | Stock-mode names are string literals at 27 sites while a StockMode enum exists unused | SCHEDULE | M | 4 | open | |
+| F38 | High | reuse | Add-on validation exists in three copies | SCHEDULE | M | 4 | open | |
+| F39 | High | reuse | Cart quantity rule, default cap and adder logic are duplicated | SCHEDULE | M | 4 | open | |
+| F40 | High | reuse | Refund and payment policy is copied: refund key, refund-gate, signature check, gateway error classifier | SCHEDULE | M | 4 | open | |
+| F41 | High | reuse | Operational limits are defined more than once and enforced at one site | SCHEDULE | S | 4 | open | |
+| F42 | High | reuse | The close-the-check flow is written twice (recordPayment and writeOffCheck) | SCHEDULE | M | 4 | open | |
+| F43 | High | reuse | The HTTP client is forked: App addToCart and placeOrder bypass fetchFn, and the Rider fetchFn is a stale fork | SCHEDULE | M | 4 | open | |
+| F44 | High | reuse | Razorpay sheet options are built twice and the Eat Now copy skips the shared builder | SCHEDULE | S | 4 | open | |
+| F45 | High | reuse | The Web bill is rendered by two parallel implementations that already print differently | SCHEDULE | M | 4 | open | |
+| F46 | High | reuse | Web staff POS and guest app copy the menu types, draft-cart helpers and kitchen line block | SCHEDULE | M | 4 | open | |
+| F47 | High | reuse | App hooks and rows are copied: the Schedule groups hooks and the POS order-line row | SCHEDULE | M | 4 | open | |
+| F48 | High | reuse | The Rider delivery and hand-over code length is defined in two screens | SCHEDULE | S | 4 | open | |
+| F49 | Medium | reuse | The success response envelope is built by hand in controllers, with private ok() helpers | DEFER | L | 4 | open | |
+| F50 | Medium | tests | No route-level security tests for order, payment, shop-order, admin-order, webhook, guest, POS and stock routes | SCHEDULE | M | 2 | open | |
+| F51 | Medium | tests | Service-level role, permission and ownership gates are never proven to deny | SCHEDULE | M | 2 | open | |
+| F52 | Medium | tests | AddressSearchServiceImpl SSRF host allowlist, URL parsing and error mapping are untested | SCHEDULE | S | 2 | open | |
+| F53 | Medium | tests | Order cancel and decline compare-and-set and group-member filters are verified by annotation text | SCHEDULE | M | 2 | open | |
+| F54 | Medium | tests | Schedule hold, stock-ledger and slot-capacity SQL never runs against PostgreSQL, and the checkout success path is not asserted | SCHEDULE | L | 2 | open | |
+| F55 | Medium | tests | The whole App POS feature has zero tests | SCHEDULE | M | 2 | open | |
+| F56 | Medium | tests | The Eat Now cart write layer has no behaviour test | SCHEDULE | M | 2 | open | |
+| F57 | Medium | tests | The Web shop test suite never gates a merge and the only POS end-to-end test is stale | SCHEDULE | M | 1 | open | |

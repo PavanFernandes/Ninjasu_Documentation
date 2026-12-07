@@ -1,0 +1,94 @@
+# Pre-launch hardening (codebase rework)
+
+**Status:** Phase 0 in progress. Started 2026-12-06.
+**Goal:** before go-live, make the code solid enough that a new feature cannot silently break a live one, so no large refactor is needed after launch, and AI-assisted work gets faster.
+
+This is run as feature work with its own phases, branches, PRs and tracker, separate from the Schedule feature.
+
+| File | What it holds |
+|---|---|
+| this README | phases, status board, decisions, branch and PR rules, progress log |
+| [tracker.md](./tracker.md) | one row per finding (F1 to F57) and per phase task, with status and PR links |
+| [../prelaunch-phase0-judge-report.md](../prelaunch-phase0-judge-report.md) | the Phase 0 baseline report: full evidence, path and fix for every finding |
+
+## Status board
+
+Update this table whenever a tracker row changes state.
+
+| Phase | What | Status | Findings / tasks | Done |
+|---|---|---|---|---|
+| 0 | Baseline and decisions | in progress | baseline judge, research Q1 to Q4, decisions D1 to D4 | baseline judge |
+| 1 | Safety net | not started | P1.1 to P1.6, F2, F57 | 0 |
+| 2 | Tests on money and order-status flows | not started | P2.1 to P2.4, F50 to F56 | 0 |
+| 3 | Fix confirmed bugs | not started | F1, F3 to F35 (F1, F3, F13 are DO NOW) | 0 |
+| 4 | Reuse: one owner per rule | not started | P4.x, F36 to F49 | 0 |
+| 5 | Global and white-label one-way doors | not started | P5.1 to P5.7 | 0 |
+| 6 | Enforcement and AI speed | not started | P6.1 to P6.5 | 0 |
+| 7 | Launch readiness | not started | P7.1 to P7.4 | 0 |
+
+**Baseline grades (2026-12-07, focused run on the ordering journey and restaurant side, about 74k lines in 4 repos):** reuse D, correctness D, security D (F if F1 is live in production), tests C+. Phase 7 re-runs the same scope and compares against these grades.
+
+## Phases
+
+**0. Baseline and decisions.** Run `/judge project` per repo for a before picture (done 2026-12-07, see the report). Research four questions with Claude (Sonnet, high effort) and a blind Codex pass (`gpt-6.2-sol`, medium effort), compare the answers, and write the results as rules in good-coding-practice:
+- Q1: Spring Modulith or ArchUnit for backend module boundaries, plus `eslint-plugin-boundaries` or `dependency-cruiser` for the frontends.
+- Q2: which OpenAPI-to-TypeScript generator, tested against our response wrapper, `BigDecimal` money, UUIDs and enums.
+- Q3: how to block a prod deploy unless the local checks passed for that exact commit.
+- Q4: the test strategy for money and order-status flows.
+
+**1. Safety net.** Secrets out of git, a staging copy, a local Docker gate that leaves a receipt, deploys that promote the exact tested image, Flyway migrations rehearsed on a copy of the data, and one backup restore drill.
+
+**2. Tests on the critical flows.** Order-status transition tests, race tests (two requests on one order at once), paise math tests, and a saved OpenAPI baseline so a breaking API change shows up as a diff.
+
+**3. Fix confirmed bugs.** One PR per bug or root cause, each with a test that fails before the fix and passes after.
+
+**4. Reuse.** One owner for each rule that now lives in several places: business day and time zone, stock mode, add-on validation, cart rules, refund and payment policy, the HTTP client, the bill renderer, and server-owned `allowedActions` with one guarded status writer.
+
+**5. One-way doors.** E.164 phones, a time zone per shop, instants in UTC, currency on each order, `/api/v1` with error codes and frozen enums, a minimum app version (force update), and brand config.
+
+**6. Enforcement and AI speed.** ArchUnit or Modulith on the backend, ESLint boundaries on the frontends, split the code map, put the root AI setup under version control, prune MEMORY.md.
+
+**7. Launch readiness.** Alerts with an owner, kill switches and retention rules, a full staging round including the oldest supported app build, `/judge project` again against the baseline, a multi-agent `/security-review`, and `/gcp judge deep` before the first prod promote.
+
+## Decisions
+
+| # | Decision | Recommendation | Answer |
+|---|---|---|---|
+| B1 | Which branch `feature/hardening` starts from in each repo | from `feature/schedule` | **from `feature/schedule`** (Samivan, 2026-12-07); a fix live in production today goes to `main` separately, only on his explicit go |
+| D1 | Shared TypeScript types: generate into each repo, or a monorepo | generate into each repo, no repo moves before launch | open |
+| D2 | Confirm the Phase 5 global list | confirm all; the minimum app version is the real one-way door | open |
+| D3 | Staff screens stay in the customer app for launch | keep for launch, plan a separate staff app after | open |
+| D4 | GitHub Actions: compile-only backstop or none | decide after Q3 | open |
+| F2 | `.env` key: rotate and untrack, or also rewrite history | rotate and untrack; rewrite history only if the repo was shared outside the team | open |
+| F3 | Rider signup: Critical or High | Critical if `/riders/signup` is reachable in production; confirm first | open |
+| F57 | Web CI test gate: block now, or report first | report first, block once the stale POS end-to-end test is repaired | open |
+
+**Note on B1:** the findings were read on the `feature/schedule` heads, and Schedule only reaches `main` after its Phase 7 end-to-end round. A hardening branch from `main` would conflict with Schedule on the same files; a branch from `feature/schedule` ships with Schedule. A finding that is live in production today (F1, F2, F3 if confirmed) may need a direct fix to `main` instead, which deploys to production and needs Samivan's explicit go.
+
+## Branches and PRs
+
+Every hardening change is marked, so the work can be counted and reviewed later and turned into a skill or a `/judge` mode.
+
+- **Integration branch:** `feature/hardening`, cut from `origin/feature/schedule` in each repo that gets hardening work (the docs repo has no `feature/schedule`, so docs PRs go to `main`). Slices merge into it. One final PR takes it into `feature/schedule`, which reaches `main` after the Schedule Phase 7 round.
+- **Slice branch:** `hardening/p<phase>-<finding or task>-<short-name>`, for example `hardening/p3-f1-guest-join-code`.
+- **PR title and commit subject:** the standard `<type>(<scope>): <summary>` with a tag at the end, for example `fix(guest): require the join code on session start [hardening F1]`. Use the tag `[hardening P1.3]` for a phase task with no finding ID.
+- **Label:** `hardening` on every PR, so `gh pr list --label hardening --state all` lists the whole program.
+- **PR body:** starts with this block.
+
+```
+## Codebase rework (pre-launch hardening)
+Phase: 3 - fix confirmed bugs
+Findings: F1
+Before: security / Critical (Phase 0 report)
+Proof: <test that failed before the change and passes after>
+Tracker: Ninjasu_Documentation/07-Roadmap/prelaunch-hardening/tracker.md
+```
+
+- **After merge:** set the tracker row to `merged` with the PR link, update the status board, and add one line to the progress log.
+
+## Progress log
+
+One line per milestone, newest last.
+
+- 2026-12-06: audit (6 Codex passes and Claude checks) and draft 8-phase plan.
+- 2026-12-07: Phase 0 baseline `/judge project` done: 57 findings (1 Critical, 26 High, 30 Medium) across 10 units in 4 repos. Tracker created.
