@@ -74,11 +74,11 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F14 | High | correctness | KOT retries mint a fresh idempotency key (guest, staff, Web guest, App fireKot) | SCHEDULE | M | 3 | open | |
 | F15 | High | correctness | Add-on create and Eat Now cart add claim the idempotency key after the write | SCHEDULE | M | 3 | open | |
 | F16 | High | correctness | Concurrent Eat Now adds overwrite each other's quantity | SCHEDULE | S | 3 | open | |
-| F17 | High | correctness | App cart snapshots commit out of order | SCHEDULE | M | 3 | open | |
-| F18 | High | correctness | Rider app HTTP requests have no application deadline | SCHEDULE | S | 3 | open | |
-| F19 | Medium | correctness | App Eat Now add failure leaves the optimistic quantity applied | SCHEDULE | S | 3 | open | |
-| F20 | Medium | correctness | A late 401 or 403 signs out a newer session (App and Rider) | SCHEDULE | S | 3 | open | |
-| F21 | Medium | correctness | App write requests have no timeout | SCHEDULE | M | 3 | open | |
+| F17 | High | correctness | App cart snapshots commit out of order | SCHEDULE | M | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
+| F18 | High | correctness | Rider app HTTP requests have no application deadline | SCHEDULE | S | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
+| F19 | Medium | correctness | App Eat Now add failure leaves the optimistic quantity applied | SCHEDULE | S | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
+| F20 | Medium | correctness | A late 401 or 403 signs out a newer session (App and Rider) | SCHEDULE | S | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
+| F21 | Medium | correctness | App write requests have no timeout | SCHEDULE | M | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
 | F22 | Medium | correctness | Guest mutations act on check state loaded before the lock | SCHEDULE | S | 3 | open | |
 | F23 | Medium | correctness | Voiding an untracked sale can credit a later tracked batch | SCHEDULE | M | 3 | open | |
 | F24 | Medium | correctness | An additive restock retry applies twice | SCHEDULE | S | 3 | open | |
@@ -89,9 +89,9 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F29 | Medium | correctness | A stale delivery transition can undo a committed staff cancellation | SCHEDULE | S | 3 | open | |
 | F30 | Medium | correctness | Mapped column widths are not validated, so oversized input returns a 500 | SCHEDULE | S | 3 | open | |
 | F31 | Medium | correctness | Rider location ping accepts out-of-range coordinates | SCHEDULE | S | 3 | open | |
-| F32 | Medium | correctness | Cart snapshots are shared across account transitions in the App | SCHEDULE | S | 3 | open | |
+| F32 | Medium | correctness | Cart snapshots are shared across account transitions in the App | SCHEDULE | S | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
 | F33 | Medium | correctness | Web guest storage fallback can restore the previous table's token | SCHEDULE | S | 3 | open | |
-| F34 | Medium | correctness | Cart add retries are not idempotent when the key is missing or regenerated | SCHEDULE | S | 3 | open | |
+| F34 | Medium | correctness | Cart add retries are not idempotent when the key is missing or regenerated | SCHEDULE | S | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
 | F35 | Medium | correctness | POS nested and takeaway routes ignore the parent check and order type | DEFER | S | 3 | open | |
 | F36 | High | reuse | The business day and time zone have no single owner | SCHEDULE | M | 4 | open | |
 | F37 | High | reuse | Stock-mode names are string literals at 27 sites while a StockMode enum exists unused | SCHEDULE | M | 4 | open | |
@@ -100,12 +100,12 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F40 | High | reuse | Refund and payment policy is copied: refund key, refund-gate, signature check, gateway error classifier | SCHEDULE | M | 4 | open | |
 | F41 | High | reuse | Operational limits are defined more than once and enforced at one site | SCHEDULE | S | 4 | open | |
 | F42 | High | reuse | The close-the-check flow is written twice (recordPayment and writeOffCheck) | SCHEDULE | M | 4 | open | |
-| F43 | High | reuse | The HTTP client is forked: App addToCart and placeOrder bypass fetchFn, and the Rider fetchFn is a stale fork | SCHEDULE | M | 4 | open | |
+| F43 | High | reuse | The HTTP client is forked: App addToCart and placeOrder bypass fetchFn, and the Rider fetchFn is a stale fork | SCHEDULE | M | 4 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
 | F44 | High | reuse | Razorpay sheet options are built twice and the Eat Now copy skips the shared builder | SCHEDULE | S | 4 | open | |
 | F45 | High | reuse | The Web bill is rendered by two parallel implementations that already print differently | SCHEDULE | M | 4 | open | |
 | F46 | High | reuse | Web staff POS and guest app copy the menu types, draft-cart helpers and kitchen line block | SCHEDULE | M | 4 | open | |
 | F47 | High | reuse | App hooks and rows are copied: the Schedule groups hooks and the POS order-line row | SCHEDULE | M | 4 | open | |
-| F48 | High | reuse | The Rider delivery and hand-over code length is defined in two screens | SCHEDULE | S | 4 | open | |
+| F48 | High | reuse | The Rider delivery and hand-over code length is defined in two screens | SCHEDULE | S | 4 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
 | F49 | Medium | reuse | The success response envelope is built by hand in controllers, with private ok() helpers | DEFER | L | 4 | open | |
 | F50 | Medium | tests | No route-level security tests for order, payment, shop-order, admin-order, webhook, guest, POS and stock routes | SCHEDULE | M | 2 | open | |
 | F51 | Medium | tests | Service-level role, permission and ownership gates are never proven to deny | SCHEDULE | M | 2 | open | |
