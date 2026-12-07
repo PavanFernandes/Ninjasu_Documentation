@@ -20,7 +20,7 @@ Update this table whenever a tracker row changes state.
 | 0 | Baseline and decisions | in progress | baseline judge, research Q1 to Q4, decisions D1 to D4 | baseline judge |
 | 1 | Safety net | not started | P1.1 to P1.6, F2, F57 | 0 |
 | 2 | Tests on money and order-status flows | not started | P2.1 to P2.4, F50 to F56 | 0 |
-| 3 | Fix confirmed bugs | in progress (10 findings reviewed in 12 slices, none merged) | F1, F3 to F35 (F1, F3, F13 are DO NOW) | 0 |
+| 3 | Fix confirmed bugs | in progress (F1, F5, F7, F9 merged; F4, F6, F8, F10, F11, F13 open) | F1, F3 to F35 (F1, F3, F13 are DO NOW) | 0 |
 | 4 | Reuse: one owner per rule | not started | P4.x, F36 to F49 | 0 |
 | 5 | Global and white-label one-way doors | not started | P5.1 to P5.7 | 0 |
 | 6 | Enforcement and AI speed | not started | P6.1 to P6.5 | 0 |
@@ -114,3 +114,4 @@ One line per milestone, newest last.
 - 2026-12-07: first Antigravity batch reviewed: F1, F4 to F11, F13 (12 slices, Backend, App, Rider). All tests re-run green. F10 blocked on R1 (rider lockout), F5 needs R3 (KDS feed). Review: [reviews/2026-12-07-security-batch.md](./reviews/2026-12-07-security-batch.md).
 - 2026-12-07: follow-up decisions for the first batch, after a Codex second opinion (every claim re-checked): R1 = option (a) plus 6 server and 2 app changes; new R12 (dine-in void races settlement) folded into F13; KDS keeps newest-200; F7 merges (Schedule never deployed). Brief: [reviews/2026-12-07-followups-brief.md](./reviews/2026-12-07-followups-brief.md).
 - 2026-12-07: follow-ups reviewed: F1 Web R6, F9 App R8 and F5 R3 done (ready); F4 bypasses forms for every method (FU1); F13 R12 not built (FU2); F10 R1 rework 2 of 8 done, refresh lockout still live (FU4); brief §3 (F6/F8/F11) not started. Review: [reviews/2026-12-07-followups-review.md](./reviews/2026-12-07-followups-review.md).
+- 2026-12-07: merged into feature/hardening: F1 (BE #126, Web #63), F7 (BE #127), F5 (BE #128), F9 (App #66, Rider #11). CI green, /judge quick scripts clean (flags pre-existing).
