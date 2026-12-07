@@ -116,3 +116,15 @@ One line per milestone, newest last.
 - 2026-12-07: follow-ups reviewed: F1 Web R6, F9 App R8 and F5 R3 done (ready); F4 bypasses forms for every method (FU1); F13 R12 not built (FU2); F10 R1 rework 2 of 8 done, refresh lockout still live (FU4); brief §3 (F6/F8/F11) not started. Review: [reviews/2026-12-07-followups-review.md](./reviews/2026-12-07-followups-review.md).
 - 2026-12-07: merged into feature/hardening: F1 (BE #126, Web #63), F7 (BE #127), F5 (BE #128), F9 (App #66, Rider #11). CI green, /judge quick scripts clean (flags pre-existing).
 - 2026-12-08: second batch reviewed, 3 issues fixed (F13 tripwire by Claude; F10 offline race and F3 signup 409 by Codex), merged into feature/hardening: F4 #129, F13 #130, F6 #131, F8 #132, F10 BE #133 + Rider #12, F3 BE #134 + Rider #13. Open: F11 rebase, FU3 nit, F2. Review: [reviews/2026-12-08-followups2-review.md](./reviews/2026-12-08-followups2-review.md).
+
+## Pending code-map entries (add to Ninjasu_App skills/code_map.md on a non-slice branch)
+
+- Backend `ScheduleCartVersion`: Schedule cart version is 32 hex chars (F7 `@Size(max=32)`).
+- Backend `DeliveryStatusWriter.transitionTo`: the one writer of STATUS_CHANGE events; single and batch pickup both use it (F8 window).
+- Backend `security/JwtAuthFilter.java`: loads roles from the DB on every request, so a role grant takes effect at once (F3).
+- Backend `exception/GlobalExceptionHandler.java`: `UserAlreadyExistsException` → 409.
+- Backend `repository/OrderRepositoryGroupFilterTest`: tripwire; every new `OrderRepository` method must be added to `MUST_EXCLUDE_GROUP_MEMBERS` or `REVIEWED_UNFILTERED`.
+- Web `features/guest/services/guestApiClient.ts` (guest-only axios instance) and `guest.service.ts` (`startSession`).
+- Web `CheckHistory.tsx`: POS check history caller (from/to, size 20).
+- Rider `src/features/notifications/lib/registerDevice.ts`: push registration, `waitForPushRegistration`, device id.
+- Rider `app/(auth)/signup.tsx`: signup → OTP; a 409 continues to OTP (F3).
