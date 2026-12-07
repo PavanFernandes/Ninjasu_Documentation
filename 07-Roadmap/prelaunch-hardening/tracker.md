@@ -68,7 +68,7 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F8 | High | security | A completed delivery still exposes the rider's live location to the customer | SCHEDULE | S | 3 | merged (BE #132) | 2026-12-08 |
 | F9 | Medium | security | Phone numbers, emails and precise coordinates are written to logs | SCHEDULE | S | 3 | merged (App #66, Rider #11) | 2026-12-07 |
 | F10 | Medium | security | Rider duty endpoints ignore the active device claim | SCHEDULE | M | 3 | merged (BE #133, Rider #12) | 2026-12-08 |
-| F11 | Medium | security | Out-of-scope ids answer with distinguishable errors | SCHEDULE | M | 3 | rebase onto F6+F8 (Antigravity) | 2026-12-08 |
+| F11 | Medium | security | Out-of-scope ids answer with distinguishable errors | SCHEDULE | M | 3 | merged (BE #135) | 2026-12-08 |
 | F12 | Medium | security | Remaining authenticated inputs without caps (cart add-ons, cart lines, test push, route response, slot count) | DEFER | M | 3 | open | |
 | F13 | High | correctness | Concurrent POS voids credit stock twice | DO NOW | S | 3 | merged (BE #130) | 2026-12-08 |
 | F14 | High | correctness | KOT retries mint a fresh idempotency key (guest, staff, Web guest, App fireKot) | SCHEDULE | M | 3 | open | |

@@ -20,7 +20,7 @@ Update this table whenever a tracker row changes state.
 | 0 | Baseline and decisions | in progress | baseline judge, research Q1 to Q4, decisions D1 to D4 | baseline judge |
 | 1 | Safety net | not started | P1.1 to P1.6, F2, F57 | 0 |
 | 2 | Tests on money and order-status flows | not started | P2.1 to P2.4, F50 to F56 | 0 |
-| 3 | Fix confirmed bugs | in progress (security batch merged except F11 and F2; F14+ next) | F1, F3 to F35 (F1, F3, F13 are DO NOW) | 0 |
+| 3 | Fix confirmed bugs | in progress (security batch merged except F2; F14+ next) | F1, F3 to F35 (F1, F3, F13 are DO NOW) | 0 |
 | 4 | Reuse: one owner per rule | not started | P4.x, F36 to F49 | 0 |
 | 5 | Global and white-label one-way doors | not started | P5.1 to P5.7 | 0 |
 | 6 | Enforcement and AI speed | not started | P6.1 to P6.5 | 0 |
@@ -116,6 +116,7 @@ One line per milestone, newest last.
 - 2026-12-07: follow-ups reviewed: F1 Web R6, F9 App R8 and F5 R3 done (ready); F4 bypasses forms for every method (FU1); F13 R12 not built (FU2); F10 R1 rework 2 of 8 done, refresh lockout still live (FU4); brief §3 (F6/F8/F11) not started. Review: [reviews/2026-12-07-followups-review.md](./reviews/2026-12-07-followups-review.md).
 - 2026-12-07: merged into feature/hardening: F1 (BE #126, Web #63), F7 (BE #127), F5 (BE #128), F9 (App #66, Rider #11). CI green, /judge quick scripts clean (flags pre-existing).
 - 2026-12-08: second batch reviewed, 3 issues fixed (F13 tripwire by Claude; F10 offline race and F3 signup 409 by Codex), merged into feature/hardening: F4 #129, F13 #130, F6 #131, F8 #132, F10 BE #133 + Rider #12, F3 BE #134 + Rider #13. Open: F11 rebase, FU3 nit, F2. Review: [reviews/2026-12-08-followups2-review.md](./reviews/2026-12-08-followups2-review.md).
+- 2026-12-08 (later): F11 rebased by Antigravity (814fb37), reviewed by Claude: production diff correct; 94 related tests green; one cleanup (dropped the duplicated `scopedItems` list, a missing id now caught by a size check). Merged as BE #135 into `feature/hardening` (5303e2f), CI green. Not in F11's scope, left as is: `DeliveryCreation.requireAssignable` / `assignDelivery` still answer "Order does not belong to this shop" (400) for a foreign order, pinned by `DeliveryServiceImplCashTest` and `DeliveryCreationTest`; decide whether it joins F11 (Samivan). Open: FU3 nit, F2, then F14+.
 
 ## Pending code-map entries (add to Ninjasu_App skills/code_map.md on a non-slice branch)
 
