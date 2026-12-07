@@ -112,3 +112,4 @@ One line per milestone, newest last.
 - 2026-12-06: audit (6 Codex passes and Claude checks) and draft 8-phase plan.
 - 2026-12-07: Phase 0 baseline `/judge project` done: 57 findings (1 Critical, 26 High, 30 Medium) across 10 units in 4 repos. Tracker created.
 - 2026-12-07: first Antigravity batch reviewed: F1, F4 to F11, F13 (12 slices, Backend, App, Rider). All tests re-run green. F10 blocked on R1 (rider lockout), F5 needs R3 (KDS feed). Review: [reviews/2026-12-07-security-batch.md](./reviews/2026-12-07-security-batch.md).
+- 2026-12-07: follow-up decisions for the first batch, after a Codex second opinion (every claim re-checked): R1 = option (a) plus 6 server and 2 app changes; new R12 (dine-in void races settlement) folded into F13; KDS keeps newest-200; F7 merges (Schedule never deployed). Brief: [reviews/2026-12-07-followups-brief.md](./reviews/2026-12-07-followups-brief.md).
