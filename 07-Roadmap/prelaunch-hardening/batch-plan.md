@@ -16,6 +16,19 @@ Rollout: guest-order change deploys Backend + Web together; the new Rider build 
 
 Rule (Samivan, 2026-12-08): everything remaining is built as one batch on `hardening/batch-reuse-correctness-tests` in each repo and closed in a single PR per repo into `feature/hardening`. One commit per finding or shared fix, each with a test that fails before and passes after. Evidence rows: `tracker.md`; finding text: `../prelaunch-phase0-judge-report.md`.
 
+## PENDING AFTER THE MERGE (Samivan, 2026-12-08; none of this is in the batch)
+
+| Item | What | Order and trigger |
+|---|---|---|
+| F50-F57 tests | Pre-existing coverage gaps (route security F50, role gates F51, address SSRF F52, cancel CAS F53, Schedule SQL on Postgres F54, App POS F55, Eat Now cart write F56, Web CI gate F57) | Separate PRs after the merge: F57 first, then F50 + F51, F53, F54, F56, F55, F52 |
+| `cart` -> `orders` import | `CartScreen` imports `usePlaceOrder` and `orders.service` | Post-merge PR with the A12 route-level wiring; pin it as a named exception in `ordersPaymentsBoundary.test.ts` meanwhile |
+| F25 residual | The extra-capture sweep only visits PENDING_PAYMENT orders; a crash after the confirm or a late capture with a missed webhook can strand an extra capture | Detect-only daily report first (captured payments with no capture row, last 48 h); auto-refund needs `/devils-advocate` |
+| A9 | `useCartMutations.ts` rapid-tap cases: trailing add dropped, rollback clears the whole overlay, same-key replay overwrites a newer cart | Device test round: a failing test per case first, fix only what reproduces |
+
+**F35 APPROVED by Samivan 2026-12-08: build it after the merge** (effort S: POS nested and takeaway routes require the parent check id and the expected order type, 404 on mismatch). Other deferred findings, Claude's recommendation (awaiting Samivan):  **F12** do before signup opens beyond the pilot shops (its own trigger), re-scope first because `CartLimits` may already cover the cart caps; **F39 read-helper remainder** and **F49** stay deferred with their triggers (display drift only; a 14-controller churn with no behaviour change).
+
+Git-history rewrite of the removed `.env`: Samivan owns it; do not remind.
+
 ## State at the end of 2026-12-08 (all committed, nothing pushed)
 
 | Repo | Commits ahead of `feature/hardening` | Done on the batch branch |
