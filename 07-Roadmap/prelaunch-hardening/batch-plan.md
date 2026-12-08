@@ -6,7 +6,7 @@ Rule (Samivan, 2026-12-08): everything remaining is built as one batch on `harde
 
 | Repo | Commits ahead of `feature/hardening` | Done on the batch branch |
 |---|---|---|
-| Backend | 2 | FU3 (KDS tiebreak); F11 part 2 (`assignDelivery` uniform 404; the old Schedule "member refusal before ownership" pin was reversed on purpose, see the commit) |
+| Backend | 15 | FU3 (KDS tiebreak); F11 part 2 (`assignDelivery` uniform 404; the old Schedule "member refusal before ownership" pin was reversed on purpose, see the commit). **2026-12-09 session:** B4 done (F31 ping range, F30 `@Size` + `IdempotencyKeys.orGenerated`); B5 F37 (`StockMode` enum on `Item`/`ItemStockLedger`, `isTracked()`), F42 (`closeCheck`), F39 (`CartLimits` owns default cap, min and bounds check; `CartLineWriter` is the one add-a-line step); B2 F29 (late cancel through `DeliveryStatusWriter` under `findLiveByOrderIdForUpdate`, rider now gets the revoke push). Each refactor has a pin-test commit before it. Related tests green per commit; the full Backend suite has NOT run yet. |
 | Web | 4 | F36, F45, F33 (+ wiring commit `d3fb7e1`) |
 | App | 9 | F17, F32, F34, F19, F21, F43 + F20; review rework: atomic `clearUserData(expectedToken)` with store test, COD recovery only for an order placed after the request |
 | Rider | 4 | F43 + F18 + F20, F48; review rework; `jest-expo` added with 14 tests |
@@ -27,6 +27,13 @@ Reviews: `reviews/2026-12-08-batch-app-rider-review.md` (App and Rider, Codex + 
 | B6 leftovers | R2 (2-thread real-Postgres test for F13), F2 (needs Samivan: how prod EC2 gets env) | F2 is a decision |
 
 Order: B4 and B5 first (mechanical, safe), then B2, then B1 after `/geld`, then B3 after `/devils-advocate`.
+
+**Open after the 2026-12-09 session (Backend):**
+- **F38 needs Samivan's decision, not built.** The three add-on validators differ on purpose: POS answers a uniform 404 "Addon not found" for a missing or foreign add-on (no existence oracle) and checks link before availability; Eat Now and Schedule answer 400 with different messages, check availability first, and Schedule also has its own unavailable-add-on set. One shared rule means choosing: (A) a pure shared core with a small per-caller failure policy, responses unchanged; or (B) all three converge on POS's uniform 404 (closes the oracle, changes Eat Now and Schedule responses). Recommendation: A first, B as a separate decision.
+- **F39 remainder:** `CartResponseAssembler` and `ScheduleCartViewBuilder` read-helper copies are not merged yet.
+- **B2 left:** F16 (serialise Eat Now adds under the locked session lookup), F22 (read the check under the lock in the guest mutation), F26 (claim the cart with a conditional update).
+- **Then:** B1 after `/geld` (Samivan asked to be told when ready: ready once B2 is done), B3 after `/devils-advocate`, B6 R2 and F2.
+- Heads-up: `ScheduleCancelServiceImpl` now takes a `DeliveryStatusWriter` (3 tests construct it), and `Item.stockMode` is an enum (the native SQL in `ItemStockLedgerRepository.closeAllOpenDailyPeriodsBeforeDate` still has the literal `'DAILY'`).
 
 ### Web
 
