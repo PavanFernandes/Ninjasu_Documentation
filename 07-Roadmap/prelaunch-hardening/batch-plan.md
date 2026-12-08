@@ -1,5 +1,19 @@
 # Hardening batch plan (2026-12-08)
 
+## FINAL STATE (2026-12-08, end of the build; supersedes the sections below, which are the history)
+
+Everything in the batch is built, committed locally and **not pushed**. Commits ahead of `origin/feature/hardening`: Backend 31, Web 6, App 19, Rider 4 (Docs branch 19 ahead of main).
+
+Built since the earlier sections: B1 Backend and Web/App client keys; B2 (F16, F22, F26, F29); **B3 money** (F40 one signature verifier, key builder, gate and classifier; F23 credit only what the sale decremented; F25 every extra captured payment is offered to the extra-capture refund; F27 provider lookup pages through all refunds, the legacy sweep never posts a second refund; design in `b3-money-da.md`); **R2** (`PosVoidRaceDbTest`, proven by mutation: 16/20 red with the lock removed); **F2** (`src/main/resources/.env` untracked and ignored; the key still has to be rotated by Samivan, history rewrite is his call); **F38** (`AddonRules` pure core, per-caller error type and wording; only the order of a double violation changed, foreign add-on now wins over unavailable in Eat Now and Schedule); **A12** (order contract moved to `src/shared/types/order.ts`; route layer injects the payment capability, the cancel call and the pending-order lookup; `__tests__/shared/ordersPaymentsBoundary.test.ts` pins both directions). Codex confirmed A12 and the fix shape.
+
+Decisions: A5 accepted; A7 covered by F26 + A6; A8 refuted and pinned; A9 deferred (needs a device or stress run); A10 by design; F46 menu-types merge accepted as left; **PAY-2 deferred, no column** (see the PAY-2 section in `b1-idempotency-geld.md`; the SQL sketch there is DO NOT RUN); F39 read-helper remainder, F49, F35, F12 deferred; tests F50 to F57 not in the batch.
+
+Known remaining edge: the `cart` feature still imports the `orders` feature (`CartScreen` -> `usePlaceOrder`, `orders.service`). Not part of A12; the same route-level wiring removes it when wanted.
+
+Residual risks to keep in view: F25's sweep only visits PENDING_PAYMENT orders, so a crash after the confirm, or a later capture with a missed webhook, can still strand an extra capture.
+
+Rollout: guest-order change deploys Backend + Web together; the new Rider build (F10 + F3) must be on phones before the Backend carrying #133/#134 deploys.
+
 Rule (Samivan, 2026-12-08): everything remaining is built as one batch on `hardening/batch-reuse-correctness-tests` in each repo and closed in a single PR per repo into `feature/hardening`. One commit per finding or shared fix, each with a test that fails before and passes after. Evidence rows: `tracker.md`; finding text: `../prelaunch-phase0-judge-report.md`.
 
 ## State at the end of 2026-12-08 (all committed, nothing pushed)

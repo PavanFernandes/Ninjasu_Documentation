@@ -194,3 +194,31 @@ Idempotency scope is (key, user, endpoint) for the table, and the order and grou
 |---|---|---|---|
 | 1 guest key | require now | Samivan | 2026-12-09 |
 | 2 restock key | optional for now | Samivan | 2026-12-09 |
+
+## PAY-2 — durable claim for the Schedule gateway order (geld default, 2026-12-08)
+
+**Status: REJECTED as a column. Recommendation: build nothing; revisit only if Razorpay order clutter becomes a cost or a support problem. Samivan asked for the SQL; the sketch is at the end, labelled DO NOT RUN. No entity or SQL file was written.** Lenses run: 0 environment, 1 scenarios, 3 model, 5 invariants, 9 migration (triage); Codex and devil's advocate not run.
+
+### What the claim would remove, from the code
+- `ScheduleCheckoutServiceImpl.checkout` calls `gateway.createOrder` only while `razorpay_order_id` is null, outside a transaction, then stores the id with a conditional update (`storeRazorpayOrderId … WHERE razorpay_order_id IS NULL AND payment_status='CREATED'`). Two concurrent retries, or a crash between create and store, can create **two Razorpay orders for one group**.
+- **The extra order is unpaid and unreachable.** The client only receives `ScheduleCheckoutResponses.build`, which reads the **stored** id (`ScheduleCheckoutResponses.java:29`). Every payment path keys on the stored id: `GroupPaymentServiceImpl.owns` and the webhook lookup use `groups.findByRazorpayOrderId` (`:35`, `:64`), verify uses `group.getRazorpayOrderId()` (`:41`), the capture expectation uses it (`GroupCaptureSubject.java:24`), reconciliation fetches payments for it (`:151`). A payment cannot land on an order the customer never saw, and a webhook for an unknown Razorpay order is not owned by any group.
+- So the failure is **an orphan Razorpay order (no money, no state)**, not a double charge and not a lost payment. The 2026-12-09 conditional-update fix (F28) already closed the destructive case (`markFailedBeforeGatewayOrder` never fails a group that holds a gateway order).
+
+### Findings
+- **PAY-2a · keep-as-is · DEFAULT** — no column. Cost of the claim: a column, a claim/takeover rule with a timeout, a loser that must wait or fail while the claimant is in flight, and a crashed claimant that blocks the customer until takeover. That adds a new way for checkout to stall, in order to avoid an unpaid orphan. A stalled checkout costs a sale; an orphan costs nothing.
+- **PAY-2b · alternative, not recommended now · CONSIDER** — look the order up by receipt before creating (no column): the SDK has `OrderClient.fetchAll(JSONObject)`; Razorpay documents a `receipt` filter on listing orders (documented behaviour, **not verified by me against the live API; confirm in the Razorpay docs before building**). It would remove the crash-then-retry orphan, not the concurrent one, and adds one gateway call (latency) to every first checkout. Worth it only if orphans must be zero.
+- **ENV-1 · fail, pre-existing** — `spring.jpa.hibernate.ddl-auto=update` means an entity with a new column alters whichever database the app connects to when it starts, so "Samivan runs the SQL" is not the only way the column would arrive. Another reason not to add one for a cosmetic benefit.
+- **Cost to change now:** cheap (Schedule not deployed). The decision can be reversed later without a migration problem.
+
+### If Samivan still wants the column (sketch — DO NOT RUN, nothing is built on it)
+```sql
+-- DO NOT RUN — sketch for review. NULL = no attempt holds the right to call Razorpay; otherwise the epoch ms of the attempt that does.
+ALTER TABLE public.order_groups ADD COLUMN IF NOT EXISTS gateway_create_claimed_at BIGINT;
+-- claim (application, one conditional update; 1 row = this attempt may call Razorpay):
+-- UPDATE public.order_groups SET gateway_create_claimed_at = :nowMs, updated_at = :nowMs
+--  WHERE id = :id AND razorpay_order_id IS NULL AND payment_status = 'CREATED'
+--    AND (gateway_create_claimed_at IS NULL OR gateway_create_claimed_at < :nowMs - 60000);
+```
+Loser rule if built: poll the group row for up to ~10 s for the stored id, then fail with a retryable error. Rollback: `ALTER TABLE public.order_groups DROP COLUMN gateway_create_claimed_at;` (no data depends on it).
+
+**Decision recorded:** PAY-2 stays deferred, no column; Samivan's "okay, share the SQL" is answered with the sketch above and this evidence. If he overrides, the build is a one-column change plus the claim query and a DB race test.
