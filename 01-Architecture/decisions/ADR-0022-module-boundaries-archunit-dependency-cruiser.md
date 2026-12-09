@@ -50,7 +50,7 @@ store refresh in the same PR; a green run proves import hygiene, not behaviour. 
 
 ## Enforced in
 
-Frontends built 2026-12-09 (tracker P6.2, control row B2 in [engineering-controls](../engineering-controls.md)): dependency-cruiser in Web, App and Rider, frozen baselines of 1, 26 and 4 violations (the ADR estimated 0, 19 + 6 and 2; the extra entries are cycles and store-to-feature imports found by the type-only and alias-aware scan), report-only CI stage in each repo. Not yet built: backend ArchUnit (build-order step 7, tracker P6.1, row B1).
+Frontends built 2026-12-09 (tracker P6.2, control row B2 in [engineering-controls](../engineering-controls.md)): dependency-cruiser in Web, App and Rider, frozen baselines of 1, 26 and 4 violations (the ADR estimated 0, 19 + 6 and 2; the extra entries are cycles and store-to-feature imports found by the type-only and alias-aware scan), report-only CI stage in each repo. Backend ArchUnit built 2026-12-10 (Backend PR #139, tracker P6.1, row B1): six frozen rules, store read-only in normal runs because an unknown rule text would otherwise freeze itself and pass; the `service.*` cycle rule is a custom condition that freezes one line per cyclic edge, since ArchUnit's own `beFreeOfCycles` writes capped dependency lists that change on unrelated edits. Frozen: controller->repository 2, `service.impl` use 56, money->schedule 34, cycle edges 12.
 
 ---
 *Immutable once accepted. If this decision changes, write a new ADR and mark this one `status: superseded` with a link forward.*

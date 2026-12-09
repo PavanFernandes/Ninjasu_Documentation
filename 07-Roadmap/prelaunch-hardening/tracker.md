@@ -42,7 +42,7 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P5.5 | 5 | `/api/v1`, error codes and frozen enums | open | |
 | P5.6 | 5 | Minimum app version (force update) in App and Rider | open | |
 | P5.7 | 5 | Brand config for rebrandable frontends | open | |
-| P6.1 | 6 | Backend boundary checks (per Q1) | open | |
+| P6.1 | 6 | Backend boundary checks (per Q1) | built 2026-12-10, PR #139 into `feature/hardening` (CI pending, not merged) | Backend #139 |
 | P6.2 | 6 | Frontend dependency-cruiser boundaries (frozen baseline) | merged 2026-12-09 into `feature/hardening` | Web #66, App #69, Rider #16 |
 | P6.3 | 6 | Split the 146 KB code map | open | |
 | P6.4 | 6 | Put the root AI setup (root CLAUDE.md, `.claude` hooks) under version control | open | |
