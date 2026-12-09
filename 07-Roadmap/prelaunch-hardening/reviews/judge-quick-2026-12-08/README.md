@@ -13,4 +13,10 @@ No finding is a live defect. The Highs are duplicated policy values or logic and
 
 Recommended before the PRs (cheap, in-area, effort S to M): Backend F1 (refund key owner); Web F1 (CounterSalePanel uses KotLineItem) and F2 (policy values); App F1 (delete the payments deadline copy, after the Schedule 20 s answer) and F3 (stale idempotency file). Everything else goes to the post-merge list.
 
+## Fixed 2026-12-09 (each re-tested)
+
+Backend related tests 97 passed; Web 648 pure specs passed with tsc and eslint clean; App jest 1044 tests (the AddonSheet suite timed out under the parallel run and passes alone); Rider jest 14 of 14.
+
+Backend F1 b31ba5f, F16 d54e069 (fails without the fix, passes with it), F3 and F17 31c68ff. Web F1 39a65b4, F2 and F3 cb90047, F4 and F5 80ca23d. App F3 and F4 af6cc7a, F1 5db9d47 (Schedule's 20 s deadline kept as one named constant). Rider F6 cd613be, plus the CLAUDE.md fetchFn and clearUserData notes. Everything else is on the post-merge list in `batch-plan.md`.
+
 Reports: [backend](backend-report.md), [web](web-report.md), [app](app-report.md), [rider-app](rider-app-report.md).
