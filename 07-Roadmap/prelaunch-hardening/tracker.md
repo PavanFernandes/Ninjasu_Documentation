@@ -24,7 +24,7 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P1.5 | 1 | Flyway replaces `ddl-auto=update`, the `db_manual` SQL and the startup DDL runners; rehearsed on a copy of the data | open | |
 | P1.6 | 1 | Backup restore drill | open | |
 | P2.1 | 2 | Order-status transition tests (every legal and illegal move) | open | |
-| P2.2 | 2 | Race tests: two requests on one order at once | open | |
+| P2.2 | 2 | Race tests: two requests on one order at once | merged 2026-12-09 into `feature/hardening` | Backend PR #138 |
 | P2.3 | 2 | Paise math tests | open | |
 | P2.4 | 2 | Saved OpenAPI baseline plus a breaking-change diff | open | |
 | P3.1 | 3 | JVM memory flags in the Dockerfile | open | |
@@ -43,7 +43,7 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P5.6 | 5 | Minimum app version (force update) in App and Rider | open | |
 | P5.7 | 5 | Brand config for rebrandable frontends | open | |
 | P6.1 | 6 | Backend boundary checks (per Q1) | open | |
-| P6.2 | 6 | Frontend ESLint boundaries | open | |
+| P6.2 | 6 | Frontend dependency-cruiser boundaries (frozen baseline) | merged 2026-12-09 into `feature/hardening` | Web #66, App #69, Rider #16 |
 | P6.3 | 6 | Split the 146 KB code map | open | |
 | P6.4 | 6 | Put the root AI setup (root CLAUDE.md, `.claude` hooks) under version control | open | |
 | P6.5 | 6 | Prune MEMORY.md | open | |

@@ -143,3 +143,4 @@ One line per milestone, newest last.
 - App `__tests__/store/useUserStore.test.ts`: real-store tests for `clearUserData(expectedToken)` (late 401 must not end a newer sign-in).
 - Web `src/shared/hooks/useBusinessToday.ts`: live business-day Date for open screens (rolls at the shop's cutoff).
 - Hardening batch state and the list of what is still to build: `batch-plan.md` in this folder.
+- 2026-12-09: wave 2 merged into `feature/hardening`: step 4 Backend money race tests (PR #138, 89 tests, 9 mutation proofs) and step 7 frontend dependency-cruiser baselines (Web #66, App #69, Rider #16). Open from wave 2: Backend ArchUnit (step 7, backend half), F16/F26/F27/F29 not confirmed or ruled out, one flaky test seen in CI (`ScheduleShopDayCacheTest.maximumSizeEventuallyEvictsEntries`, a cache-eviction timing assertion; passed on re-run).

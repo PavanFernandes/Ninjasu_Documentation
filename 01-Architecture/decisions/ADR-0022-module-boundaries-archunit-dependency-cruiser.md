@@ -50,8 +50,7 @@ store refresh in the same PR; a green run proves import hygiene, not behaviour. 
 
 ## Enforced in
 
-Not yet built: build-order step 7, tracker P6.1 and P6.2, control rows B1 and B2 in
-[engineering-controls](../engineering-controls.md). Runs in the CI job from build-order step 2.
+Frontends built 2026-12-09 (tracker P6.2, control row B2 in [engineering-controls](../engineering-controls.md)): dependency-cruiser in Web, App and Rider, frozen baselines of 1, 26 and 4 violations (the ADR estimated 0, 19 + 6 and 2; the extra entries are cycles and store-to-feature imports found by the type-only and alias-aware scan), report-only CI stage in each repo. Not yet built: backend ArchUnit (build-order step 7, tracker P6.1, row B1).
 
 ---
 *Immutable once accepted. If this decision changes, write a new ADR and mark this one `status: superseded` with a link forward.*

@@ -28,6 +28,8 @@ round (tracker P7.3).
 | 10 | **MCP v1, GET only**, restaurant MCP first, then customer: `/devils-advocate` first (auth model, gateway, field projection), then build read-only; real AI client run against staging. Plan: [MCP](../mcp-ai-readable-api/README.md) | **Default: just after launch.** Before the live test only if the DA finds a small auth model | 8; DA approval | M1 | an AI client answers an owner's sales question and a customer's order-status question on staging |
 | 11 | **One-way doors and launch readiness**: E.164 phones, time zone per shop, currency per order, `/api/v1`, minimum app version, brand config; alerts, kill switches, retention; **the live test (full staging round)**; `/judge project` against the baseline; multi-agent `/security-review`; `/gcp judge deep`; then `feature/hardening` -> `feature/schedule` -> `main` after the Schedule end-to-end test | The launch gate itself | all above | P5.x, P7.x | scorecard in the ledger re-measured |
 
+**Status 2026-12-09:** steps 1 and 2 done (report-only CI, all four repos). Step 4 done (Backend PR #138). Step 7 done for the three frontends (Web #66, App #69, Rider #16); backend ArchUnit still to do (wave 3). Steps 3 and 5 are Samivan's. Steps 6, 8 to 11 not started.
+
 ## MCP placement (decision, Claude's, at Samivan's request 2026-12-09)
 
 MCP is split in two parts so it cannot hold the launch hostage:
