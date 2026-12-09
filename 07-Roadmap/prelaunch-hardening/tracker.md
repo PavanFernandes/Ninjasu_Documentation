@@ -15,12 +15,12 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P0.3 | 0 | Research Q2: OpenAPI-to-TypeScript generator (Claude + Codex) | researched 2026-12-09: hey-api types-only; pilot not run | [verdicts](./phase0-research-verdicts.md) |
 | P0.4 | 0 | Research Q3: gate prod on local checks for the exact commit (Claude + Codex) | researched 2026-12-09: passes disagree, Samivan decides D4 | [verdicts](./phase0-research-verdicts.md) |
 | P0.5 | 0 | Research Q4: test strategy for money and order-status flows (Claude + Codex) | researched 2026-12-09: real-DB races + hand-written matrix | [verdicts](./phase0-research-verdicts.md) |
-| P0.6 | 0 | Write the research verdicts as good-coding-practice rules | open | |
-| P0.7 | 0 | Close decisions B1, D1 to D4, F2, F3, F57 | open | |
+| P0.6 | 0 | Write the research verdicts as architecture rules in this vault: rules in `01-Architecture/principles.md`, each decision as an ADR (Q3 is ADR-0021), status in `engineering-controls.md` | done 2026-12-09: principles Part 4 (21-24), ADR-0022 to ADR-0024 | docs (uncommitted) |
+| P0.7 | 0 | Close decisions B1, D1 to D4, F2, F3, F57 (each recorded as an ADR or a ledger row) | done 2026-12-09 except D2 (non-blocking, step 11) and F2 (Samivan's) | [README decisions](./README.md) |
 | P1.1 | 1 | Secrets: untrack `.env`, rotate keys, block secret commits (with F2) | open | |
 | P1.2 | 1 | Staging on Render with its own database | open | |
-| P1.3 | 1 | Local Docker gate that leaves a receipt for the exact commit | open | |
-| P1.4 | 1 | Deploy promotes the exact tested image and refuses one without a receipt | open | |
+| P1.3 | 1 | CI test job in all four repos (Actions is the gate for `main`, ADR-0021); later the local gate for staging promotion, running the same command | open | |
+| P1.4 | 1 | Deploy the exact tested image: test -> build once -> GHCR -> deploy by digest, head-of-`main` check, pull before stop, health check, rollback, break-glass | open | |
 | P1.5 | 1 | Flyway replaces `ddl-auto=update`, the `db_manual` SQL and the startup DDL runners; rehearsed on a copy of the data | open | |
 | P1.6 | 1 | Backup restore drill | open | |
 | P2.1 | 2 | Order-status transition tests (every legal and illegal move) | open | |

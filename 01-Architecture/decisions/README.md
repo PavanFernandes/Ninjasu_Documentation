@@ -39,4 +39,8 @@ sit on top of.
 | [ADR-0017](ADR-0017-ninjasu-web-stack-and-auth.md) | Ninjasu_Web stack (Next.js) + BFF cookie auth |
 | [ADR-0018](ADR-0018-razorpay-two-phase-checkout-confirm.md) | Razorpay online payment — two-phase checkout/confirm + pluggable settlement |
 | [ADR-0019](ADR-0019-dispatch-mode-vs-delivery-mode.md) | `dispatchMode` split from `deliveryMode` |
+| [ADR-0020](ADR-0020-web-staff-attention-alerts.md) | Detect staff-attention alerts in the web dashboard |
 | [ADR-0021](ADR-0021-delivery-gates-actions-authority-for-main.md) | GitHub Actions is the gate for `main`; the local gate guards staging |
+| [ADR-0022](ADR-0022-module-boundaries-archunit-dependency-cruiser.md) | Module boundaries: ArchUnit (backend) and dependency-cruiser (frontends) from a frozen baseline |
+| [ADR-0023](ADR-0023-typed-api-contract-openapi-spec.md) | The committed OpenAPI spec is the API contract; generated types for MCP then money endpoints |
+| [ADR-0024](ADR-0024-money-status-test-strategy-and-ci-cadence.md) | Money/status flows proven by real-PostgreSQL race tests and hand-written expectations, fail-fast CI |

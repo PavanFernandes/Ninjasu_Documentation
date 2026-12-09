@@ -12,9 +12,10 @@ updated: 2026-12-09
 
 # AI-readable APIs (MCP) for customers and restaurants
 
-**Status: vision. Not building right away (Samivan, 2026-12-09); recorded so a later session
-starts from the thinking.** No code, no schedule. Control row:
-[engineering-controls M1 and C1](../../01-Architecture/engineering-controls.md).
+**Status: planned as build-order step 10, default AFTER launch.** It lands before the live test
+only if its `/devils-advocate` review finds a small authentication model (see "Sequence"). The
+typed contract and smoke test it needs (step 8) are before the live test either way. No code yet.
+Control row: [engineering-controls M1 and C1](../../01-Architecture/engineering-controls.md).
 
 ## Problem
 
@@ -144,6 +145,11 @@ A gateway can be any stack.
 7. Restaurant data is commercially sensitive (sales, purchase prices): token scope per shop, and
    staff roles must limit what a non-owner staff token can read (the same permissions the web
    dashboard enforces).
+8. **Field projection, not raw DTOs.** Restaurant order reads return customer phone numbers,
+   addresses, coordinates and free-text notes; forwarding raw DTO JSON sends customer personal data
+   into a third-party AI. The gateway returns only the fields a tool needs (no customer phone or
+   exact coordinates by default), caps page sizes, and truncates and fences free text as data.
+   The DA decides which fields an owner's AI may see, with India's DPDP Act in mind.
 
 ## Sequence (when it is picked up)
 
@@ -154,6 +160,7 @@ A gateway can be any stack.
 4. Second MCP.
 Placement (Samivan, 2026-12-09: do it before the live test): see "MCP placement" in
 [build-order](../prelaunch-hardening/build-order.md). The contract, dependency map and smoke test
-(step 8) are mandatory before the live test; the MCP itself (step 10) lands before it only if the
-devil's advocate review approves the auth model, otherwise just after launch. Nothing here is
-being built right now.
+(step 8) are mandatory before the live test; the MCP itself (step 10) defaults to just after
+launch and moves before the live test only if the devil's advocate review finds a small auth model
+(Claude, on Samivan's delegation, 2026-12-09: OAuth 2.1 in front of phone-OTP login is likely
+large, and the MCP adds no reliability to the launch). Nothing here is being built right now.

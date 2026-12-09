@@ -92,22 +92,34 @@ controllers.
 | T6 | Route-security allow/deny matrix with an unclassified-route tripwire | missing role or ownership gate | **partial**: per-feature tests exist (`Admin*`, `Ops*`, `ScheduleGroup*`, `AdminRefund*` route-security tests); no exhaustive matrix | F50, F51 |
 | T7 | Golden JSON for money-bearing responses | silent change of a money field's name, type or unit | **planned** | P2.4 |
 | T8 | Related-tests runner | slow local feedback | **live**: `scripts/test-related.mjs`; the full suite runs before `main` | n/a |
-| T9 | Required test suite in CI ("launch suite") | merging code that breaks money or status logic | **planned** | P1.3, [ADR-0021](decisions/ADR-0021-delivery-gates-actions-authority-for-main.md) |
+| T9 | Required test suite in CI ("launch suite") | merging code that breaks money or status logic | **planned** | P1.3, [ADR-0021](decisions/ADR-0021-delivery-gates-actions-authority-for-main.md), [ADR-0024](decisions/ADR-0024-money-status-test-strategy-and-ci-cadence.md) |
 | T10 | Mutation run (PIT), one-off on the money packages | tests that pass but prove nothing | **planned**, manual, not a gate | P2.x |
-| T11 | Fail-fast CI ordering: cheap and often-red checks first, new and changed tests first | slow feedback, wasted Actions minutes, a new test failing late | **planned**; rule in [deploy-pipeline-target](../08-Ops/deploy-pipeline-target.md) | step 2 of [build-order](../07-Roadmap/prelaunch-hardening/build-order.md) |
+| T11 | Fail-fast CI ordering: cheap and often-red checks first, new and changed tests first; fast checks on every push, launch suite on the `run-gates` label and in the deploy | slow feedback, wasted Actions minutes, a new test failing late | **planned**; rule in [deploy-pipeline-target](../08-Ops/deploy-pipeline-target.md) | step 2 of [build-order](../07-Roadmap/prelaunch-hardening/build-order.md) |
+| T12 | Access-boundary matrix generated from the spec (every caller type x every authenticated route, embedded Postgres, skipped case = fail) | a route missing an auth, role or shop-ownership check | **planned**; needs the committed spec | build-order step 9, [ADR-0024](decisions/ADR-0024-money-status-test-strategy-and-ci-cadence.md) |
+| T13 | Test isolation: test profile refuses a non-embedded datasource, dummy external URLs, no secrets in test jobs, CI in UTC | a test writing to production, hidden time-zone assumptions | **planned**; today only "exclude `NinjaDeliveryServiceApplicationTests`" by convention | step 2, P3.2 |
+
+### B2. Security gates
+
+| ID | Control | Protects against | Mechanism and status today | Planned in |
+|---|---|---|---|---|
+| S1 | Secret scan (gitleaks) on each PR's own commits | a new secret committed | **planned** | P1.1, step 2 |
+| S2 | Critical dependency advisories fail, allowlist with reason | shipping a known-critical library | **planned** | step 2 (launch suite) |
+| S3 | Semgrep custom rules, new findings only (SQL concatenation, id from request body, exception text in response) | injection, cross-shop access, leaking internals | **planned** | after step 2 |
+| S4 | `db_manual/` append-only, checked from the diff; later migration rehearsal on a throwaway database | editing SQL that already ran in production | **planned** | step 2 (rule), step 6 (rehearsal with Flyway) |
+| S5 | Deploy refuses a `main` tip that is not a merged PR | a direct push deploying (no branch protection on Free) | **planned** | step 6, G8 |
 
 ### C. Architecture boundaries
 
 | ID | Control | Protects against | Mechanism and status today | Planned in |
 |---|---|---|---|---|
-| B1 | Backend module boundaries (ArchUnit with frozen baseline) | one domain reaching into another's internals | **planned**; only hand-written tripwires exist (`OrderRepositoryGroupFilterTest`) | P6.1 |
+| B1 | Backend module boundaries (ArchUnit with frozen baseline) | one domain reaching into another's internals | **planned**; only hand-written tripwires exist (`OrderRepositoryGroupFilterTest`) | P6.1, [ADR-0022](decisions/ADR-0022-module-boundaries-archunit-dependency-cruiser.md) |
 | B2 | Frontend boundaries (dependency-cruiser, baselined, cycles) | features importing each other, cycles | **partial**: Web has ESLint audience rules in `eslint.config.mjs`; App has `ordersPaymentsBoundary.test.ts`; Rider none | P6.2 |
 
 ### D. API contract
 
 | ID | Control | Protects against | Mechanism and status today | Planned in |
 |---|---|---|---|---|
-| C1 | Generated frontend types from a committed OpenAPI spec | frontend/backend type drift | **planned**; today types are hand-written. springdoc 2.8.6 is installed but only 2 of 74 controllers are annotated. Mandatory only for MCP-exposed read APIs | P4.2, P4.4, [MCP plan](../07-Roadmap/mcp-ai-readable-api/README.md) |
+| C1 | Generated frontend types from a committed OpenAPI spec | frontend/backend type drift | **planned**; today types are hand-written. springdoc 2.8.6 is installed but only 2 of 74 controllers are annotated. Mandatory for MCP-exposed reads, then `x-money` responses | P4.2, P4.4, [ADR-0023](decisions/ADR-0023-typed-api-contract-openapi-spec.md) |
 | C2 | Breaking-change diff of the spec (oasdiff) against the released contract | an API change that breaks an older app build | **planned** | P2.4 |
 | C3 | Consumer map: generated list of which frontend files call each endpoint | changing an API without knowing who calls it | **planned** (derived, not hand-written) | [contract map](../07-Roadmap/prelaunch-hardening/api-contract-dependency-map.md), build-order step 8 |
 | C4 | Spec-driven smoke test: call every GET in the spec on staging, check against its schema | a read API that is broken or drifted from its spec | **planned**; before the live test | build-order step 8 |
@@ -124,7 +136,7 @@ controllers.
 
 | ID | Control | Protects against | Mechanism and status today | Planned in |
 |---|---|---|---|---|
-| M1 | Read-only, per-audience MCP access to user and restaurant data | n/a (a capability, with its own security review first) | **recorded only**, not scheduled, GET-only in v1; needs `/devils-advocate` before any build | [MCP plan](../07-Roadmap/mcp-ai-readable-api/README.md) |
+| M1 | Read-only, per-audience MCP access to user and restaurant data | n/a (a capability, with its own security review first) | **planned**: build-order step 10, default after launch (before the live test only if the `/devils-advocate` review finds a small auth model); GET-only in v1, field projection, no raw DTOs | [MCP plan](../07-Roadmap/mcp-ai-readable-api/README.md) |
 
 ## How this page stays true
 

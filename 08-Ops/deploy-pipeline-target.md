@@ -55,11 +55,23 @@ One workflow with three jobs chained by `needs:`:
    `NinjaDeliveryServiceApplicationTests`, which boots against a real database). Runs on every PR
    and on push to `main`.
 2. **`image`** (only if `test` passed, only on push to `main`) builds the image **once** from that
-   exact commit and pushes it to GHCR, then records the image **digest**.
-3. **`deploy`** (only if `image` passed) SSHes in and: pulls `image@sha256:<digest>`; writes the
-   currently running digest to a state file as `previous`; starts the new container; health-checks
-   it; if it fails, restarts `previous` and fails the run; on success prunes old images, keeping
-   the last three.
+   exact commit (`linux/amd64`, which Render also requires), smoke-starts it, pushes it to GHCR,
+   and records the image **digest**.
+   Before any of this, the first job refuses a `main` push whose tip is not the merge of a pull
+   request (checked with `gh api`); Free has no branch protection, so this is what stops a direct
+   push from deploying.
+3. **`deploy`** (only if `image` passed): first checks that its commit is still the head of `main`
+   (`git ls-remote origin refs/heads/main` equals `github.sha`; skipped for break-glass), then SSHes
+   in and: pulls `image@sha256:<digest>` **while the old container still runs** (a failed pull or
+   full disk leaves production serving); writes the currently running digest to a state file as
+   `previous`; stops the old container and starts the new one by digest; health-checks it; if it
+   fails, restarts `previous` and fails the run; on success prunes old images, keeping the last
+   three.
+
+The workflow has one concurrency group at **workflow level** with `cancel-in-progress: false`. A
+job-level group on `deploy` alone would let a newer commit that tested faster deploy first and an
+older one deploy after it. By default a group keeps one waiting run and a newer run replaces it,
+so the newest commit wins; the head-of-`main` check covers the rest.
 
 Why each piece:
 - **Wait for CI (`needs:`)**: on the Free plan GitHub cannot force a green check before merge, so
@@ -82,11 +94,30 @@ failure, which also saves the Free plan's 2,000 monthly minutes.
 
 | Stage | Backend | Web, App, Rider | Expected size |
 |---|---|---|---|
-| S1 static | compile, formatting, ArchUnit boundary check, spec drift and `oasdiff` | `tsc`, `eslint`, dependency-cruiser, generated-types drift | seconds to 2 min |
-| S2 new and changed tests | tests added or modified in this PR, found by `git diff --diff-filter=AM <base>...HEAD`, run by name | `playwright test --only-changed=<base>`, `jest --changedSince=<base>` | under 1 min |
-| S3 fast tests | JUnit `@Tag("fast")`: pure unit and matrix tests, no database | the rest of the specs | a few min |
-| S4 database tests | `@Tag("db")`: embedded Postgres, including race tests | n/a | the slowest part |
+| S1 static | `test-compile`, formatting, ArchUnit boundary check, `oasdiff breaking` (a diff of the committed spec files, seconds) | `tsc`, `eslint`, dependency-cruiser, generated-types drift | seconds to 2 min |
+| S2 new and changed tests | tests added or modified in this PR, found by `git diff --diff-filter=AM <base>...HEAD`, run by name; skipped when none changed | `playwright test --only-changed=<base>`, `jest --changedSince=<base>` | under 1 min |
+| S3 fast tests | everything **not** tagged `db`: pure unit and matrix tests | the rest of the specs | a few min |
+| S4 database tests | `@Tag("db")`: embedded Postgres, including race tests and the **spec-dump drift test** (it boots Spring on embedded Postgres, so it is not a static check) | n/a | the slowest part |
 | S5 everything else | the full suite, only on push to `main` and before merge | n/a | full |
+
+**Two triggers (rules DEL-10 to DEL-12; all work on the Free plan):**
+- **Every push to a PR:** S1 and S2 only, plus the diff-only checks (secret scan of the PR's
+  commits, `db_manual/` append-only rule). Cheap, so it runs often.
+- **When the PR is ready:** adding the `run-gates` label runs S3, S4 and the security gate
+  (dependency audit, Semgrep new findings). Remove and re-add the label to run again. A first
+  "gatekeeper" job checks that the merge commit GitHub built (`github.sha`) has the PR's current
+  head as its second parent (`gh api repos/$REPO/commits/$SHA --jq '.parents[1].sha'`), and fails
+  closed otherwise, so a label right after a push never tests old code.
+- **Push to `main`:** the deploy pipeline calls the same gates again before building.
+- Each gate is one reusable workflow (`on: workflow_call`), called by the PR gate workflow and by
+  the deploy, so the two cannot drift. On Free none of this blocks a merge (no required checks);
+  the label is discipline and the deploy's `needs:` chain is the enforcement.
+- **Locally:** a pre-push hook runs `scripts/gates.sh --fast` (the same script CI runs) only when
+  every pushed ref is `HEAD` and the working tree is clean; `scripts/gates.sh` (full) before adding
+  `run-gates`. Backend: a committed `.githooks/` folder with `git config core.hooksPath .githooks`;
+  frontends: husky. This is the local gate of ADR-0021, made concrete.
+- **Test isolation:** CI runs in UTC; the test profile refuses a non-embedded datasource and holds
+  dummy external URLs; no test job reads a secret.
 
 Target: S1 plus S2 finish within about 3 minutes on a typical PR; if S1 grows beyond that, split it.
 Quarantine a flaky test with a ticket; never leave it in the gate. Do not run the full suite first
@@ -100,6 +131,17 @@ Mechanics, to verify when building (sources read 2026-12-09):
 - Playwright `--only-changed[=ref]` exists (git only, since about 1.46). Jest `--changedSince=<ref>`
   exists; Jest's default sequencer is reported to run previously failed tests first, then slower ones.
 - Locally, extend `scripts/test-related.mjs` so new and changed tests run first there too.
+- **Tagging is one line:** `@EmbeddedPostgresJpaTest` is a meta-annotation used by all 34 database
+  test classes; add `@Tag("db")` to it. S3 is `-DexcludedGroups=db`, S4 is `-Dgroups=db`. No test is
+  tagged `fast` (counted 2026-12-09: 463 test files, 0 `@Tag`, 1 `@SpringBootTest`, the excluded one).
+- **Base branch for S2:** `actions/checkout` fetches depth 1, so `<base>...HEAD`, `--changedSince`
+  and `--only-changed` have no merge base. On PR runs fetch it: `git fetch origin
+  ${{ github.base_ref }} --depth=50` (or `fetch-depth: 0`).
+- **Superseded runs:** every PR workflow sets `concurrency: { group: ci-${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }`;
+  deploy workflows never cancel.
+- **Maven start-up:** compile once (`test-compile` in S1), then run later stages with
+  `surefire:test` style invocations that reuse the compiled classes; measure before optimising.
+  `setup-java` `cache: maven` already holds the embedded Postgres binaries (they are a Maven jar).
 - Control row: [T11](../01-Architecture/engineering-controls.md).
 
 ## Free-plan limits and what we do instead
@@ -109,15 +151,23 @@ Mechanics, to verify when building (sources read 2026-12-09):
 | Required status check / branch protection | not available on private repos | the `needs:` chain gates deploy; merge discipline by two people; upgrade (about $4 per user per month for Team, Pro price not verified) when the team grows or a red merge happens |
 | `production` environment holding the SSH key, limited to `main` | environments on private repos need a paid plan | keep the key as a repo secret; deploy only from a push-to-`main` job; never add `pull_request_target` workflows; keep collaborators to the two of you |
 | Artifact attestations | need Enterprise Cloud on private repos | not used; the digest pin is the guarantee |
-| Actions minutes | 2,000 per month | `main` pushes are infrequent; budget about 10 min test plus 5 min build per deploy; measure the real test time first |
+| Actions minutes | 2,000 per month, shared by all private repos of the account | the `test` job runs on **every PR** to `main` and `feature/**` in four repos, plus each `main` push (about 10 min test plus 5 min build); PR runs are the bulk. Cancel superseded runs, fail fast, measure the real per-run minutes in step 2 and record the monthly projection in the ledger. Running out blocks the deploy too |
 
 ## Things to settle while building
 
-- **Registry storage.** GitHub's pricing page lists 500 MB of Packages storage on Free while the
-  billing docs call GHCR storage "currently free". Check before relying on keeping three images; the
-  fallback is AWS ECR (cents per month, instance role pull) but only after confirming the AWS
-  profile belongs to Ninjasu (it is a separate account from other clients).
-- **Registry credential on the host.** A read-only token (`read:packages`) logged in once on EC2.
+- **Registry: GHCR, settled 2026-12-09** (Claude's main pass plus a Codex second opinion, on
+  Samivan's delegation). Why not copy Web's SCP-tar: Render (staging) and a replacement host can
+  pull only from a registry by digest, and break-glass needs old images that outlive one host.
+  Billing docs say Container registry storage and bandwidth are "currently free" (with a month's
+  notice before any change), while the plan table lists 500 MB of Packages: check the account's
+  billing page after the first push. Keep known-good digests in GHCR; a deleted digest cannot be
+  pulled. **Switch to SCP-tar** (Web's pattern; record and run by image ID) if a GitHub token on EC2
+  is unacceptable or GHCR blocks a rollout before staging exists. **Switch to AWS ECR** only after
+  confirming the Ninjasu AWS account and instance role; Render's ECR credential expires every 12
+  hours, so it needs automated renewal.
+- **Registry credential on the host.** A classic personal access token with `read:packages` only,
+  logged in once on EC2 (fine-grained tokens do not cover packages). Actions pushes with its own
+  workflow token. Record the token's expiry in the ops notes.
 - **Downtime.** One host, one container, one port: stop old, start new takes the service down for the
   Spring Boot start time. Acceptable pre-launch; two containers behind a proxy is the later fix.
 - **Rollback and the database.** Rolling back an image does not roll back the schema. Until Flyway

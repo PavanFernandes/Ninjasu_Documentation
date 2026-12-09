@@ -33,7 +33,7 @@ Update this table whenever a tracker row changes state.
 
 ## Phases
 
-**0. Baseline and decisions.** Run `/judge project` per repo for a before picture (done 2026-12-07, see the report). Research four questions with Claude (Sonnet, high effort) and a blind Codex pass (`gpt-6.2-sol`, medium effort), compare the answers, and write the results as rules in good-coding-practice:
+**0. Baseline and decisions.** Run `/judge project` per repo for a before picture (done 2026-12-07, see the report). Research four questions with Claude (Sonnet, high effort) and a blind Codex pass (`gpt-6.2-sol`, medium effort), compare the answers, and write the results into this documentation vault: rules in [`principles.md`](../../01-Architecture/principles.md), each decision as an ADR, status in [`engineering-controls.md`](../../01-Architecture/engineering-controls.md):
 - Q1: Spring Modulith or ArchUnit for backend module boundaries, plus `eslint-plugin-boundaries` or `dependency-cruiser` for the frontends.
 - Q2: which OpenAPI-to-TypeScript generator, tested against our response wrapper, `BigDecimal` money, UUIDs and enums.
 - Q3: how to block a prod deploy unless the local checks passed for that exact commit.
@@ -78,13 +78,13 @@ The phase tasks (P1.x to P7.x) are scheduled around this list as the phases come
 |---|---|---|---|
 | B1 | Which branch `feature/hardening` starts from in each repo | from `feature/schedule` | **from `feature/schedule`** (Samivan, 2026-12-07); a fix live in production today goes to `main` separately, only on his explicit go |
 | B2 | At the end: `feature/hardening` → `main` directly, or `feature/hardening` → `feature/schedule` → `main` | whichever finishes last carries the other. Going straight to `main` only if `feature/hardening` holds the latest `feature/schedule`, Schedule work has stopped, the Schedule Phase 6 close-out and the hardening Phase 7 staging round passed, the deploy SQL runs in order first, and the Schedule branching policy doc is updated. Never merge `feature/schedule` to `main` early to start hardening from `main`. | decide at the end |
-| D1 | Shared TypeScript types: generate into each repo, or a monorepo | generate into each repo, no repo moves before launch | open |
-| D2 | Confirm the Phase 5 global list | confirm all; the minimum app version is the real one-way door | open |
-| D3 | Staff screens stay in the customer app for launch | keep for launch, plan a separate staff app after | open |
+| D1 | Shared TypeScript types: generate into each repo, or a monorepo | generate into each repo, no repo moves before launch | **generate into each repo** ([ADR-0023](../../01-Architecture/decisions/ADR-0023-typed-api-contract-openapi-spec.md); Claude on Samivan's delegation, 2026-12-09: separate repos on Free stay self-contained, no cross-repo token) |
+| D2 | Confirm the Phase 5 global list | confirm all; the minimum app version is the real one-way door | open, **non-blocking**: product scope, needed only at build-order step 11 |
+| D3 | Staff screens stay in the customer app for launch | keep for launch, plan a separate staff app after | **keep for launch** (status quo, no work; Claude on Samivan's delegation, 2026-12-09) |
 | D4 | GitHub Actions: compile-only backstop or none | decide after Q3 | **no separate compile-only job**: the Actions test job is the gate for `main` ([ADR-0021](../../01-Architecture/decisions/ADR-0021-delivery-gates-actions-authority-for-main.md), 2026-12-09) |
 | F2 | `.env` key: rotate and untrack, or also rewrite history | rotate and untrack; rewrite history only if the repo was shared outside the team | open |
-| F3 | Rider signup: Critical or High | Critical if `/riders/signup` is reachable in production; confirm first | open |
-| F57 | Web CI test gate: block now, or report first | report first, block once the stale POS end-to-end test is repaired | open |
+| F3 | Rider signup: Critical or High | Critical if `/riders/signup` is reachable in production; confirm first | **moot**: fixed in BE #134 and Rider #13 (2026-12-08); severity no longer changes the plan |
+| F57 | Web CI test gate: block now, or report first | report first, block once the stale POS end-to-end test is repaired | **report first**, block after the stale POS end-to-end test is repaired (build-order step 2; Claude on Samivan's delegation, 2026-12-09) |
 
 **Note on B1:** the findings were read on the `feature/schedule` heads, and Schedule code ends at its Phase 6 (its Phases 7 and 8 are the pilot, not code) and reaches `main` only after the Phase 6 close-out is tested end to end. A hardening branch from `main` would conflict with Schedule on the same files; a branch from `feature/schedule` ships with Schedule. A finding that is live in production today (F1, F2, F3 if confirmed) may need a direct fix to `main` instead, which deploys to production and needs Samivan's explicit go.
 

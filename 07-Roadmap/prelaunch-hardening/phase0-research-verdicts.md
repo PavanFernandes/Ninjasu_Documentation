@@ -1,7 +1,7 @@
 # Phase 0 research verdicts (Q1 to Q4)
 
 **Date:** 2026-12-09. **Method:** per question, one Claude researcher (Sonnet, high effort, web + repo) and one blind read-only Codex pass (`gpt-6.2-sol`, medium effort), same brief, then compared; every claim that only one side made was checked against the code or the source.
-**Status:** research done (P0.2 to P0.5). Rules (P0.6) and decisions (P0.7) are NOT written yet: they wait for Samivan's answers in "Open decisions" at the end.
+**Status:** research done (P0.2 to P0.5). Rules (P0.6) written 2026-12-09 into [principles Part 4](../../01-Architecture/principles-part4-engineering-rules.md) and ADR-0022 to ADR-0024; decisions (P0.7) closed, see "Closed 2026-12-09" at the end.
 **Tracker:** P0.2 Q1, P0.3 Q2, P0.4 Q3, P0.5 Q4.
 
 Nothing here was run on the real repos except the Q2 mini-app experiment; first real runs will give true baseline sizes.
@@ -132,3 +132,26 @@ Nothing here was run on the real repos except the Q2 mini-app experiment; first 
 5. A new race test is looped about 20 times locally once, when written, to expose flakiness.
 6. PIT mutation run: manual, once before launch and after a big change in the money packages. jqwik: only after a JUnit 6 spike.
 7. Needs CI jobs that do not exist yet: backend CI compiles only, App and Rider have no CI.
+
+---
+
+## Closed 2026-12-09 (Claude, on Samivan's delegation; Codex second opinion where marked)
+
+Samivan asked Claude to verify an external review (Gemini) of these plans, decide what it could,
+use Codex where it could not, and make the plan ready to build.
+
+| Item | Closed as | Recorded in |
+|---|---|---|
+| Q1 start | ArchUnit `service.*` sub-package slices first, ownership map later; dependency-cruiser in all three frontends | ADR-0022, principle 21 |
+| Q2 pilot and scope | go: `GET /api/orders/{id}` on hey-api types-only; test OpenAPI 3.1 nullability in the pilot; scope `x-mcp` first, then `x-money` responses | ADR-0023, principle 22 |
+| D1 | generate into each repo | ADR-0023, README decisions |
+| Q4 | hand-written expected transitions, table extracted later; jqwik after a spike, PIT one-off; paise helper before invariants | ADR-0024, principle 23 |
+| Registry (Codex second opinion) | **GHCR** stays: Render and a replacement host pull from a registry by digest; pull before stop; keep known-good digests. Switch rules to SCP-tar or ECR written down | deploy-pipeline-target, principle 24 |
+| MCP launch scope | step 10 defaults to just after launch; before the live test only if the DA finds a small auth model; field projection added as condition 8 | build-order, MCP README, M1 |
+| D3, F3, F57 | keep staff screens for launch; F3 moot (fixed); Web CI report first | README decisions |
+| D2 | left open, non-blocking until step 11 | README decisions |
+
+External review points not adopted, with reason: caching the extracted embedded Postgres binary
+(the Maven cache already holds it); "full suite only on `main`" (already the rule); "45 tools 1:1"
+(the plan already hand-curates tools); severing `payment` -> `schedule` now (a refactor, the frozen
+baseline covers it); its unmeasured sizes and counts (step 2 measures).
