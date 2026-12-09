@@ -74,6 +74,34 @@ Why each piece:
   in the registry and requires a written reason, which lands in the run summary. Count its uses
   monthly.
 
+## CI test ordering: cheap and likely-to-fail first, new tests first
+
+Rule (Samivan, 2026-12-09): order checks by cost ascending, and within equal cost by how often they
+fail on a routine PR, descending. New and changed tests run first. Each stage stops the run on
+failure, which also saves the Free plan's 2,000 monthly minutes.
+
+| Stage | Backend | Web, App, Rider | Expected size |
+|---|---|---|---|
+| S1 static | compile, formatting, ArchUnit boundary check, spec drift and `oasdiff` | `tsc`, `eslint`, dependency-cruiser, generated-types drift | seconds to 2 min |
+| S2 new and changed tests | tests added or modified in this PR, found by `git diff --diff-filter=AM <base>...HEAD`, run by name | `playwright test --only-changed=<base>`, `jest --changedSince=<base>` | under 1 min |
+| S3 fast tests | JUnit `@Tag("fast")`: pure unit and matrix tests, no database | the rest of the specs | a few min |
+| S4 database tests | `@Tag("db")`: embedded Postgres, including race tests | n/a | the slowest part |
+| S5 everything else | the full suite, only on push to `main` and before merge | n/a | full |
+
+Target: S1 plus S2 finish within about 3 minutes on a typical PR; if S1 grows beyond that, split it.
+Quarantine a flaky test with a ticket; never leave it in the gate. Do not run the full suite first
+or a slow database stage before the static checks.
+
+Mechanics, to verify when building (sources read 2026-12-09):
+- Maven Surefire `skipAfterFailureCount=1` stops the run after the first failure (documented since
+  2.19; caveats with parallel forks, and an open issue for the JUnit 5 provider); `runOrder=failedfirst`
+  reorders by the previous run's failures, stored in a `.surefire-*` file next to `pom.xml`, so it only
+  helps in CI if that file is cached. The reliable part is the explicit "changed tests first" step.
+- Playwright `--only-changed[=ref]` exists (git only, since about 1.46). Jest `--changedSince=<ref>`
+  exists; Jest's default sequencer is reported to run previously failed tests first, then slower ones.
+- Locally, extend `scripts/test-related.mjs` so new and changed tests run first there too.
+- Control row: [T11](../01-Architecture/engineering-controls.md).
+
 ## Free-plan limits and what we do instead
 
 | Wanted | Free plan | What we do |

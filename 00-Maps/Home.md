@@ -27,6 +27,8 @@ know what you need.
 
 - [Architecture](../01-Architecture/principles.md) — long-horizon principles, tagged
   `[SHARED]` / `[FRONTEND]` / `[BACKEND]`
+- [Engineering MOC](Engineering-MOC.md) — one map of everything about how the product is built,
+  tested, shipped and audited
 - [Engineering controls and maturity ledger](../01-Architecture/engineering-controls.md) — how the
   project is built and kept safe: every gate, test tier and boundary check, its status today, and
   the maturity grades; the page to re-audit against

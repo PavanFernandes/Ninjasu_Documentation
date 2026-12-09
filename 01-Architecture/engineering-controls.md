@@ -94,6 +94,7 @@ controllers.
 | T8 | Related-tests runner | slow local feedback | **live**: `scripts/test-related.mjs`; the full suite runs before `main` | n/a |
 | T9 | Required test suite in CI ("launch suite") | merging code that breaks money or status logic | **planned** | P1.3, [ADR-0021](decisions/ADR-0021-delivery-gates-actions-authority-for-main.md) |
 | T10 | Mutation run (PIT), one-off on the money packages | tests that pass but prove nothing | **planned**, manual, not a gate | P2.x |
+| T11 | Fail-fast CI ordering: cheap and often-red checks first, new and changed tests first | slow feedback, wasted Actions minutes, a new test failing late | **planned**; rule in [deploy-pipeline-target](../08-Ops/deploy-pipeline-target.md) | step 2 of [build-order](../07-Roadmap/prelaunch-hardening/build-order.md) |
 
 ### C. Architecture boundaries
 
@@ -107,7 +108,10 @@ controllers.
 | ID | Control | Protects against | Mechanism and status today | Planned in |
 |---|---|---|---|---|
 | C1 | Generated frontend types from a committed OpenAPI spec | frontend/backend type drift | **planned**; today types are hand-written. springdoc 2.8.6 is installed but only 2 of 74 controllers are annotated. Mandatory only for MCP-exposed read APIs | P4.2, P4.4, [MCP plan](../07-Roadmap/mcp-ai-readable-api/README.md) |
-| C2 | Breaking-change diff of the spec (oasdiff) | an API change that breaks an older app build | **planned** | P2.4 |
+| C2 | Breaking-change diff of the spec (oasdiff) against the released contract | an API change that breaks an older app build | **planned** | P2.4 |
+| C3 | Consumer map: generated list of which frontend files call each endpoint | changing an API without knowing who calls it | **planned** (derived, not hand-written) | [contract map](../07-Roadmap/prelaunch-hardening/api-contract-dependency-map.md), build-order step 8 |
+| C4 | Spec-driven smoke test: call every GET in the spec on staging, check against its schema | a read API that is broken or drifted from its spec | **planned**; before the live test | build-order step 8 |
+| C5 | Declared `x-` markers on endpoints (`x-mcp`, `x-money`, `x-frozen`, `x-owner`) | AI or people changing what shipped apps, money or AI clients depend on | **planned**, kept to these four | build-order step 8 |
 
 ### E. Observability and operations
 
@@ -120,7 +124,7 @@ controllers.
 
 | ID | Control | Protects against | Mechanism and status today | Planned in |
 |---|---|---|---|---|
-| M1 | Read-only, per-audience MCP access to user and restaurant data | n/a (a capability, with its own security review first) | **planned**, not started; needs `/devils-advocate` before any build | [MCP plan](../07-Roadmap/mcp-ai-readable-api/README.md) |
+| M1 | Read-only, per-audience MCP access to user and restaurant data | n/a (a capability, with its own security review first) | **recorded only**, not scheduled, GET-only in v1; needs `/devils-advocate` before any build | [MCP plan](../07-Roadmap/mcp-ai-readable-api/README.md) |
 
 ## How this page stays true
 
@@ -137,5 +141,8 @@ controllers.
 4. **Re-audit.** Phase 7 re-runs `/judge project` against the baseline above and updates the
    scorecard. After launch, re-run it at each major release and after any phase that adds
    controls. Git history of this page is the record of how maturity moved.
-5. **Honesty rule.** Status reflects what was verified, with the date in `updated`. If a row
+5. **Practice note before "live".** A control moves to **live** only when a short practice note
+   exists where its row links: what we do, why, how to run it, how it fails. The good practices we
+   learn while building are written as we go, not afterwards.
+6. **Honesty rule.** Status reflects what was verified, with the date in `updated`. If a row
    cannot be verified today, say "not verified", never "live".
