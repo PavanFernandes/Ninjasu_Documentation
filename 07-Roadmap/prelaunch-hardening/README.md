@@ -10,6 +10,9 @@ This is run as feature work with its own phases, branches, PRs and tracker, sepa
 | this README | phases, status board, decisions, branch and PR rules, progress log |
 | [tracker.md](./tracker.md) | one row per finding (F1 to F57) and per phase task, with status and PR links |
 | [../prelaunch-phase0-judge-report.md](../prelaunch-phase0-judge-report.md) | the Phase 0 baseline report: full evidence, path and fix for every finding |
+| [build-order.md](./build-order.md) | the revised order to build the safety and quality controls (2026-12-09) |
+| [phase0-research-verdicts.md](./phase0-research-verdicts.md) | Phase 0 research Q1 to Q4: verdicts, how the two passes differed, Samivan's answers |
+| [../../01-Architecture/engineering-controls.md](../../01-Architecture/engineering-controls.md) | living ledger: every control, status today, maturity scorecard |
 
 ## Status board
 
@@ -78,7 +81,7 @@ The phase tasks (P1.x to P7.x) are scheduled around this list as the phases come
 | D1 | Shared TypeScript types: generate into each repo, or a monorepo | generate into each repo, no repo moves before launch | open |
 | D2 | Confirm the Phase 5 global list | confirm all; the minimum app version is the real one-way door | open |
 | D3 | Staff screens stay in the customer app for launch | keep for launch, plan a separate staff app after | open |
-| D4 | GitHub Actions: compile-only backstop or none | decide after Q3 | open |
+| D4 | GitHub Actions: compile-only backstop or none | decide after Q3 | **no separate compile-only job**: the Actions test job is the gate for `main` ([ADR-0021](../../01-Architecture/decisions/ADR-0021-delivery-gates-actions-authority-for-main.md), 2026-12-09) |
 | F2 | `.env` key: rotate and untrack, or also rewrite history | rotate and untrack; rewrite history only if the repo was shared outside the team | open |
 | F3 | Rider signup: Critical or High | Critical if `/riders/signup` is reachable in production; confirm first | open |
 | F57 | Web CI test gate: block now, or report first | report first, block once the stale POS end-to-end test is repaired | open |
@@ -122,6 +125,8 @@ One line per milestone, newest last.
 - 2026-12-08: Samivan changed the cadence: one big batch (remaining security, all reuse, all correctness) closed in a single PR per repo instead of small slices. See "Batching" under Work order. Next: batch plan, then his yes.
 - 2026-12-08 (later): Antigravity had already started the batch on `hardening/batch-reuse-correctness-tests` in Backend (FU3), Web (F36, F45, F33), App (F17, F19, F20, F21, F32, F34, F43) and Rider (F18, F20, F43, F48); nothing pushed. App and Rider reviewed (Codex read-only, claims re-checked by Claude): [reviews/2026-12-08-batch-app-rider-review.md](./reviews/2026-12-08-batch-app-rider-review.md). Rider has no test runner; App cart tests sit in an untracked file. Web and Backend wait until Antigravity commits.
 - 2026-12-08 (night): Claude did the App/Rider rework (A1-A3, R1-R3, jest-expo in Rider), committed Antigravity's loose Backend (F11 part 2) and Web (F36/F33/F45 wiring) edits after tsc, eslint, pure specs and related mvn tests, and wrote [batch-plan.md](./batch-plan.md) for everything still to build.
+
+- 2026-12-09: Phase 0 research Q1 to Q4 done (8 passes: Claude Sonnet + blind Codex per question, compared, disputed claims checked). Verdicts and open decisions: [phase0-research-verdicts.md](./phase0-research-verdicts.md). P0.6 (rules) and P0.7 (decisions) wait for Samivan.
 
 ## Pending code-map entries (add to Ninjasu_App skills/code_map.md on a non-slice branch)
 

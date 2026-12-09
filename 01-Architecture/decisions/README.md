@@ -39,3 +39,4 @@ sit on top of.
 | [ADR-0017](ADR-0017-ninjasu-web-stack-and-auth.md) | Ninjasu_Web stack (Next.js) + BFF cookie auth |
 | [ADR-0018](ADR-0018-razorpay-two-phase-checkout-confirm.md) | Razorpay online payment — two-phase checkout/confirm + pluggable settlement |
 | [ADR-0019](ADR-0019-dispatch-mode-vs-delivery-mode.md) | `dispatchMode` split from `deliveryMode` |
+| [ADR-0021](ADR-0021-delivery-gates-actions-authority-for-main.md) | GitHub Actions is the gate for `main`; the local gate guards staging |

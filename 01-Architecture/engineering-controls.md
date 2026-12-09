@@ -1,0 +1,141 @@
+---
+id: ""
+title: "Engineering controls and maturity ledger"
+summary: "How Ninjasu is built and kept safe: every delivery gate, test tier, boundary check and contract control, its status today (live / partial / planned), what enforces it, and the maturity grades measured against it."
+type: reference
+status: active
+apps: [backend, customer, admin, rider, web]
+module: "architecture"
+anchors:
+  - { repo: backend, path: ".github/workflows/ci.yml" }
+  - { repo: backend, path: ".github/workflows/deploy.yml" }
+  - { repo: backend, path: "Dockerfile" }
+  - { repo: backend, path: "src/main/java/com/example/ninja/config/SecurityConfig.java" }
+  - { repo: backend, path: "src/test/java/com/example/ninja/testdb/EmbeddedPostgresJpaTest.java" }
+  - { repo: backend, path: "src/test/java/com/example/ninja/testdb/ConcurrentRace.java" }
+  - { repo: backend, path: "src/test/java/com/example/ninja/repository/OrderRepositoryGroupFilterTest.java" }
+  - { repo: backend, path: "scripts/test-related.mjs" }
+  - { repo: web, path: ".github/workflows/ci.yml" }
+  - { repo: web, path: "eslint.config.mjs" }
+  - { repo: app, path: "__tests__/shared/ordersPaymentsBoundary.test.ts" }
+verified_against: "8fe0c41"
+updated: 2026-12-09
+---
+
+# Engineering controls and maturity ledger
+
+**What this is.** The one page that answers "how well is this project built and kept safe, and
+how do we know?". Each row is a *control* (something that stops a class of mistake), what it
+protects against, what enforces it, and whether it exists **today**. We come back to this page to
+judge maturity and to decide what to build next; it is the audit trail for product confidence.
+
+**What this is not.** Not a file directory (that is each repo's `skills/code_map.md`) and not the
+reasons behind a decision (those are ADRs in [`decisions/`](decisions/README.md)). The plan that
+builds the missing controls is [`prelaunch-hardening/`](../07-Roadmap/prelaunch-hardening/README.md);
+the order is in [`build-order.md`](../07-Roadmap/prelaunch-hardening/build-order.md).
+
+## Status words (use only these)
+
+| Word | Meaning |
+|---|---|
+| **live** | exists, runs, and blocks or reports what its row says |
+| **partial** | exists but misses part of its purpose (the row says what) |
+| **planned** | not built; the row names the tracker ID that will build it |
+| **retired** | removed on purpose; keep the row one release, then delete it |
+
+## Maturity scorecard
+
+Measured by `/judge project` (baseline) and `/gcp judge full` (latest). Phase 7 of the hardening
+program re-runs the baseline scope and compares.
+
+| Dimension | Baseline 2026-12-07 | Target at launch |
+|---|---|---|
+| Reuse (one owner per rule) | D | B or better |
+| Correctness | D | B or better |
+| Security | D (F if the guest-join finding was live) | B or better |
+| Tests | C+ | B+ or better |
+
+Latest per-repo overall grade, `judge full` 2026-12-09 (partial scope): Backend C, Web C-, App C-,
+Rider C. Reports: `07-Roadmap/prelaunch-hardening/reviews/judge-full-2026-12-09/`.
+
+Size today (counted 2026-12-09): Backend 1083 main Java files, 495 test files; App 99 test files;
+Rider 3; Web 49 Playwright specs (pure `.ts`, run without a browser). 324 HTTP endpoints, 74
+controllers.
+
+## Control register
+
+### A. Delivery gates (how code reaches users)
+
+| ID | Control | Protects against | Mechanism and status today | Planned in |
+|---|---|---|---|---|
+| G1 | Backend PR check | a PR that does not compile | **partial**: backend `ci.yml` runs `./mvnw -B compile` on PRs to `main` / `feature/**` and on push to `main`; no tests run | tracker P1.3/P1.4, [ADR-0021](decisions/ADR-0021-delivery-gates-actions-authority-for-main.md) |
+| G2 | Backend deploy | shipping an unverified or wrong commit | **partial (weak)**: `deploy.yml` on push to `main` SSHes to one EC2 host, `git pull`, builds the image on the host, replaces the container; does not wait for CI, no health check, no rollback | P1.4 |
+| G3 | Web CI and deploy | lint/build breakage; bad web release | **partial**: lint + build gate the deploy job; image built in Actions, copied to EC2, health-checked, previous image restored on failure; no test step | F57, P1.4 |
+| G4 | App and Rider CI | breakage reaching EAS builds | **planned**: neither repo has `.github`; tests run only by hand (`jest`) | tracker P1.3 (add minimal CI) |
+| G5 | Machine safety hook | a Claude session pushing/deleting on `main`, live keys, `DROP DATABASE` | **live**, local only: cannot stop a human, other machines, or the GitHub UI | n/a |
+| G6 | Staging environment (Render, own database) | testing deploys and migrations on production | **planned** | P1.2 |
+| G7 | Local gate for staging promotion | promoting an untested build to staging | **planned**; local run of the same suite CI runs | P1.3 |
+| G8 | Deploy by exact tested image (build once, pull by digest, health check, previous digest, rollback) | wrong or untested code in production, disk-full builds | **planned**; design in [deploy-pipeline-target](../08-Ops/deploy-pipeline-target.md) | P1.4 |
+| G9 | Versioned migrations (Flyway) rehearsed on a copy | schema changes that fail or cannot be repeated | **planned**: today `spring.jpa.hibernate.ddl-auto=update` plus hand-run SQL in `db_manual/`; no Flyway dependency | P1.5 |
+| G10 | Backup restore drill | data loss we could not recover from | **planned** | P1.6 |
+| G11 | Branch protection / required checks | merging a red PR | **not available now**: repos are on the GitHub Free plan (private repos get neither). The deploy workflow's own `needs:` chain is the enforcement; revisit if the team grows | ADR-0021 |
+
+### B. Tests
+
+| ID | Control | Protects against | Mechanism and status today | Planned in |
+|---|---|---|---|---|
+| T1 | Real-PostgreSQL test slice (embedded PG 17, same major as production) | SQL, constraint and lock behaviour that mocks hide | **live**: `EmbeddedPostgresJpaTest`, `DbManualScript` | n/a |
+| T2 | Concurrency harness | two requests on one row at once | **live**: `ConcurrentRace`; races exist for capture, group, idempotency replay, POS void, manual refund | extend: P2.2 |
+| T3 | Race tests on cancel/decline/capture, refund claim, webhook replay | double charge, double refund, stock credited twice | **planned**: `markCancelledOrDeclinedIfActive` has no real-database test (only mocks) | P2.2 |
+| T4 | Status transition matrix (order, delivery, refund), expected pairs written by hand | illegal status moves, terminal-order resurrection | **planned**: no single transition table exists today | P2.1, P4.1 |
+| T5 | Money invariants (seeded random: parts sum to total, no negative, replay safe) and one shared paise helper | lost or leaked paise, over-refund | **planned**; about 6 duplicated paise conversions today | P2.3 |
+| T6 | Route-security allow/deny matrix with an unclassified-route tripwire | missing role or ownership gate | **partial**: per-feature tests exist (`Admin*`, `Ops*`, `ScheduleGroup*`, `AdminRefund*` route-security tests); no exhaustive matrix | F50, F51 |
+| T7 | Golden JSON for money-bearing responses | silent change of a money field's name, type or unit | **planned** | P2.4 |
+| T8 | Related-tests runner | slow local feedback | **live**: `scripts/test-related.mjs`; the full suite runs before `main` | n/a |
+| T9 | Required test suite in CI ("launch suite") | merging code that breaks money or status logic | **planned** | P1.3, [ADR-0021](decisions/ADR-0021-delivery-gates-actions-authority-for-main.md) |
+| T10 | Mutation run (PIT), one-off on the money packages | tests that pass but prove nothing | **planned**, manual, not a gate | P2.x |
+
+### C. Architecture boundaries
+
+| ID | Control | Protects against | Mechanism and status today | Planned in |
+|---|---|---|---|---|
+| B1 | Backend module boundaries (ArchUnit with frozen baseline) | one domain reaching into another's internals | **planned**; only hand-written tripwires exist (`OrderRepositoryGroupFilterTest`) | P6.1 |
+| B2 | Frontend boundaries (dependency-cruiser, baselined, cycles) | features importing each other, cycles | **partial**: Web has ESLint audience rules in `eslint.config.mjs`; App has `ordersPaymentsBoundary.test.ts`; Rider none | P6.2 |
+
+### D. API contract
+
+| ID | Control | Protects against | Mechanism and status today | Planned in |
+|---|---|---|---|---|
+| C1 | Generated frontend types from a committed OpenAPI spec | frontend/backend type drift | **planned**; today types are hand-written. springdoc 2.8.6 is installed but only 2 of 74 controllers are annotated. Mandatory only for MCP-exposed read APIs | P4.2, P4.4, [MCP plan](../07-Roadmap/mcp-ai-readable-api/README.md) |
+| C2 | Breaking-change diff of the spec (oasdiff) | an API change that breaks an older app build | **planned** | P2.4 |
+
+### E. Observability and operations
+
+| ID | Control | Protects against | Mechanism and status today | Planned in |
+|---|---|---|---|---|
+| O1 | Error reporting | unseen production errors | **partial**: Web builds in a Sentry DSN; backend alerting not verified | P7.1 |
+| O2 | Alerts with an owner, kill switches, retention rules | slow detection, runaway writes | **planned** | P7.1, P7.2 |
+
+### F. AI and MCP readiness
+
+| ID | Control | Protects against | Mechanism and status today | Planned in |
+|---|---|---|---|---|
+| M1 | Read-only, per-audience MCP access to user and restaurant data | n/a (a capability, with its own security review first) | **planned**, not started; needs `/devils-advocate` before any build | [MCP plan](../07-Roadmap/mcp-ai-readable-api/README.md) |
+
+## How this page stays true
+
+1. **Same PR rule.** A change to any control above (a workflow, a gate, a boundary rule, a test
+   tier, the contract tooling) edits its row in the same PR and moves its status. A new control
+   gets a new row. A row that is only a wish stays `planned`.
+2. **Anchors and `/sweep`.** The `anchors:` list above names the files that enforce the live
+   rows. `/sweep` ([maintenance guide](../90-Meta/maintenance-guide.md)) flags this page when an
+   anchor file changed since `verified_against`; re-read the rows, then move `verified_against`
+   in the same commit.
+3. **Code points here by ID.** At a load-bearing seam (a workflow gate, a boundary baseline file)
+   a comment names the control ID, for example `// Control G8`, so `grep -rn "G8"` across the
+   repos and the vault finds every place a control touches. Only at seams, never everywhere.
+4. **Re-audit.** Phase 7 re-runs `/judge project` against the baseline above and updates the
+   scorecard. After launch, re-run it at each major release and after any phase that adds
+   controls. Git history of this page is the record of how maturity moved.
+5. **Honesty rule.** Status reflects what was verified, with the date in `updated`. If a row
+   cannot be verified today, say "not verified", never "live".

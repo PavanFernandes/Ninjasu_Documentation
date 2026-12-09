@@ -11,10 +11,10 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | ID | Phase | Task | Status | PR(s) |
 |---|---|---|---|---|
 | P0.1 | 0 | Baseline `/judge project` on the ordering journey and restaurant side | done 2026-12-07 | report |
-| P0.2 | 0 | Research Q1: Spring Modulith or ArchUnit, plus frontend boundary tool (Claude + Codex) | open | |
-| P0.3 | 0 | Research Q2: OpenAPI-to-TypeScript generator (Claude + Codex) | open | |
-| P0.4 | 0 | Research Q3: gate prod on local checks for the exact commit (Claude + Codex) | open | |
-| P0.5 | 0 | Research Q4: test strategy for money and order-status flows (Claude + Codex) | open | |
+| P0.2 | 0 | Research Q1: Spring Modulith or ArchUnit, plus frontend boundary tool (Claude + Codex) | researched 2026-12-09: ArchUnit + dependency-cruiser | [verdicts](./phase0-research-verdicts.md) |
+| P0.3 | 0 | Research Q2: OpenAPI-to-TypeScript generator (Claude + Codex) | researched 2026-12-09: hey-api types-only; pilot not run | [verdicts](./phase0-research-verdicts.md) |
+| P0.4 | 0 | Research Q3: gate prod on local checks for the exact commit (Claude + Codex) | researched 2026-12-09: passes disagree, Samivan decides D4 | [verdicts](./phase0-research-verdicts.md) |
+| P0.5 | 0 | Research Q4: test strategy for money and order-status flows (Claude + Codex) | researched 2026-12-09: real-DB races + hand-written matrix | [verdicts](./phase0-research-verdicts.md) |
 | P0.6 | 0 | Write the research verdicts as good-coding-practice rules | open | |
 | P0.7 | 0 | Close decisions B1, D1 to D4, F2, F3, F57 | open | |
 | P1.1 | 1 | Secrets: untrack `.env`, rotate keys, block secret commits (with F2) | open | |

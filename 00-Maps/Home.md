@@ -27,6 +27,9 @@ know what you need.
 
 - [Architecture](../01-Architecture/principles.md) — long-horizon principles, tagged
   `[SHARED]` / `[FRONTEND]` / `[BACKEND]`
+- [Engineering controls and maturity ledger](../01-Architecture/engineering-controls.md) — how the
+  project is built and kept safe: every gate, test tier and boundary check, its status today, and
+  the maturity grades; the page to re-audit against
 - [Decisions (ADRs)](../01-Architecture/decisions/README.md) — why things are the way they are
 - [Domain rules](../02-Domain/README.md) — menu, cart, wishlist, core, captain-ordering, guest-ordering —
   true for every client
