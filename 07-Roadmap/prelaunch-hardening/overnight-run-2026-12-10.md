@@ -56,7 +56,7 @@ Everything below is **local commits only**: no push, PR, merge or deploy; no SQL
 - **Real defect found by the route matrix and fixed:** anonymous `GET /api/shops/my-shops` matched the public `/api/shops/*` rule and reached the controller (HTTP 500). It now needs authentication. This ships to production on the big merge: worth knowing.
 - **Step 6 (deploy hardening): written, not rehearsed.** `deploy-by-digest.yml` (workflow_dispatch; test, build once, GHCR, deploy by digest, health check, auto-rollback to the previous image, break-glass needing a reason) plus an anonymous liveness probe `GET /actuator/health/liveness` (only that path is open; other actuator paths stay refused, covered by a test). It needs your accounts: staging host, `STAGING_HOST/STAGING_USER/STAGING_SSH_KEY`, `GHCR_READ_USER/GHCR_READ_TOKEN`. Flyway rehearsal needs a copy of the data and SQL from you.
 - **Step 10 (MCP v1, GET only): built to the point a real client can run it, not yet run against staging.** DA verdict (`07-Roadmap/mcp-ai-readable-api/devils-advocate-2026-12-10.md`): separate gateway, scoped read-only JWT (not OAuth 2.1 for v1), restaurant first. Backend: `POST /api/mcp/tokens` (a normal signed-in user mints a token for audience customer or restaurant; restaurant needs the SHOP role; 10 per hour; 24 h default, 7 d max), own signing key, `McpScopes` = GET/HEAD only on listed paths, anything else is treated as anonymous, ADMIN/OPS roles stripped, a deactivated user loses the token at once, each call logged with the token id. Off unless **`APP_MCP_JWT_SECRET`** (base64, at least 32 bytes, different from the other two secrets) is set; **it must be set on staging to test, and never share it with the user or admin keys.** Gateway: stdio server with an allowlist, field projection and fencing of untrusted text.
-- **Step 11 (launch readiness): NOT built, on purpose.** The one-way doors (E.164 phones, time zone per shop, currency per order, `/api/v1`, brand config) change schema and contracts: each needs `/geld` approval and SQL you run, so none was started. Minimum app version, kill switches, retention and alerts are small but touch every client and your ops accounts. The live test, `/judge project`, the multi-agent security review and the final merge chain are yours. Ready-to-run checklist: tracker rows P5.x and P7.x.
+- **Step 11 (launch readiness): only P5.6 backend built.** `GET /api/app-config?app=customer|rider&platform=android|ios` is public and returns the minimum version from `APP_MIN_VERSION_<APP>_<PLATFORM>` env (unset = no minimum; a malformed value serves no minimum instead of locking everyone out). **Client enforcement (the force-update screen in App and Rider) is not built**: it changes what production users see, so it needs your call on wording and on the rule (block vs nag). The rest is NOT built, on purpose. The one-way doors (E.164 phones, time zone per shop, currency per order, `/api/v1`, brand config) change schema and contracts: each needs `/geld` approval and SQL you run, so none was started. Minimum app version, kill switches, retention and alerts are small but touch every client and your ops accounts. The live test, `/judge project`, the multi-agent security review and the final merge chain are yours. Ready-to-run checklist: tracker rows P5.x and P7.x.
 
 ### Decisions I took for you (revert if you disagree)
 
@@ -67,3 +67,18 @@ Everything below is **local commits only**: no push, PR, merge or deploy; no SQL
 ### Still open for you
 
 D2, D5 answers; F2; F35; the one-way doors; the staging run of deploy-by-digest, oasdiff and the MCP client; `APP_MCP_JWT_SECRET`; the Codex review round you planned; the tracker/engineering-controls docs here are uncommitted (docs branch `docs/prelaunch-hardening`).
+
+### Review, fixes and checks (after the run)
+
+Self-review of the whole Backend diff (`48377fd..HEAD`: security, config, money helper, properties). One issue caught by the **full suite** (not by my targeted runs): `AuditEndpointDeclarationTest` refused the new `POST /api/mcp/tokens` as an undeclared mutation; it is now declared `@NotAudited` with the reason (the service logs the mint with user and audience; a new audit action would touch the audit enum, left for you). Also tidied a misplaced properties comment. Read-through found no other defects: MCP matching fails closed (trailing slash, encoded characters and matrix parameters are refused by the firewall or do not match), the three signing keys are checked distinct at start-up, ADMIN/OPS roles are stripped from MCP authorities.
+
+Known limits, not fixed: an MCP token cannot be revoked before it expires (24 h default, 7 d max) except by deactivating the user or rotating `APP_MCP_JWT_SECRET`; the token rate limiter and the app-config values are per instance / per deploy.
+
+| Check | Result |
+|---|---|
+| Backend full suite (`mvnw test`, minus `NinjaDeliveryServiceApplicationTests`) | 3944 tests, 0 failures (second run, after the fix) |
+| Backend workflows (ci.yml, deploy-by-digest.yml) | parse as valid YAML; **not run on GitHub** (oasdiff job and deploy workflow first run on the first PR / on your staging) |
+| Web | tsc, consumer map, dep-cruiser, lint (0 errors, 17 warnings), 656 unit tests: all pass |
+| Rider | tsc, consumer map, dep-cruiser, lint, jest: all pass |
+| App | tsc, consumer map, dep-cruiser, lint, jest: all pass |
+| Ninjasu_MCP | typecheck, 27 tests: pass; its path list matches `McpScopes` |
