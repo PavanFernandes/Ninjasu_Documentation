@@ -26,7 +26,7 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P2.1 | 2 | Order-status transition tests (every legal and illegal move) | open | |
 | P2.2 | 2 | Race tests: two requests on one order at once | merged 2026-12-09 into `feature/hardening` | Backend PR #138 |
 | P2.3 | 2 | Paise math tests | open | |
-| P2.4 | 2 | Saved OpenAPI baseline plus a breaking-change diff | open | |
+| P2.4 | 2 | Saved OpenAPI baseline plus a breaking-change diff | **partly done** 2026-12-10: committed `openapi/openapi.json` plus a drift test (Backend PR #140); the `oasdiff` breaking-change gate is not built | |
 | P3.1 | 3 | JVM memory flags in the Dockerfile | open | |
 | P3.2 | 3 | Isolate `NinjaDeliveryServiceApplicationTests` from prod Neon | open | |
 | P3.3 | 3 | App shows Decline without `ONLINE_ORDERS_DECLINE`, and staff then get signed out (with F20) | open | |

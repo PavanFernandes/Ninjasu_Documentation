@@ -119,11 +119,11 @@ controllers.
 
 | ID | Control | Protects against | Mechanism and status today | Planned in |
 |---|---|---|---|---|
-| C1 | Generated frontend types from a committed OpenAPI spec | frontend/backend type drift | **planned**; today types are hand-written. springdoc 2.8.6 is installed but only 2 of 74 controllers are annotated. Mandatory for MCP-exposed reads, then `x-money` responses | P4.2, P4.4, [ADR-0023](decisions/ADR-0023-typed-api-contract-openapi-spec.md) |
+| C1 | Generated frontend types from a committed OpenAPI spec | frontend/backend type drift | **partial** (Backend PR #140): springdoc 3.0.3, a committed spec (262 paths) with a no-database drift test, response schemas require every property and mark nullable ones, pinned `Controller_method` operation ids. Generated frontend types and `oasdiff` are not built; types are still hand-written. Mandatory for MCP-exposed reads, then `x-money` responses | P4.2, P4.4, [ADR-0023](decisions/ADR-0023-typed-api-contract-openapi-spec.md) |
 | C2 | Breaking-change diff of the spec (oasdiff) against the released contract | an API change that breaks an older app build | **planned** | P2.4 |
 | C3 | Consumer map: generated list of which frontend files call each endpoint | changing an API without knowing who calls it | **planned** (derived, not hand-written) | [contract map](../07-Roadmap/prelaunch-hardening/api-contract-dependency-map.md), build-order step 8 |
 | C4 | Spec-driven smoke test: call every GET in the spec on staging, check against its schema | a read API that is broken or drifted from its spec | **planned**; before the live test | build-order step 8 |
-| C5 | Declared `x-` markers on endpoints (`x-mcp`, `x-money`, `x-frozen`, `x-owner`) | AI or people changing what shipped apps, money or AI clients depend on | **planned**, kept to these four | build-order step 8 |
+| C5 | Declared `x-` markers on endpoints (`x-mcp`, `x-money`, `x-frozen`, `x-owner`) | AI or people changing what shipped apps, money or AI clients depend on | **partial** (Backend PR #140): the four markers exist through `@ApiContract`, piloted on `GET /api/orders/{id}`; the rest of the MCP reads and the money endpoints are not marked yet | build-order step 8 |
 
 ### E. Observability and operations
 
