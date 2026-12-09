@@ -20,19 +20,19 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P1.1 | 1 | Secrets: untrack `.env`, rotate keys, block secret commits (with F2) | open | |
 | P1.2 | 1 | Staging on Render with its own database | open | |
 | P1.3 | 1 | CI test job in all four repos (Actions is the gate for `main`, ADR-0021); later the local gate for staging promotion, running the same command | open | |
-| P1.4 | 1 | Deploy the exact tested image: test -> build once -> GHCR -> deploy by digest, head-of-`main` check, pull before stop, health check, rollback, break-glass | open | |
+| P1.4 | 1 | Deploy the exact tested image: test -> build once -> GHCR -> deploy by digest, head-of-`main` check, pull before stop, health check, rollback, break-glass | authored 2026-12-10, NOT run (needs staging host + secrets): deploy-by-digest.yml, oasdiff job, liveness probe | |
 | P1.5 | 1 | Flyway replaces `ddl-auto=update`, the `db_manual` SQL and the startup DDL runners; rehearsed on a copy of the data | open | |
 | P1.6 | 1 | Backup restore drill | open | |
 | P2.1 | 2 | Order-status transition tests (every legal and illegal move) | open | |
 | P2.2 | 2 | Race tests: two requests on one order at once | merged 2026-12-09 into `feature/hardening` | Backend PR #138 |
-| P2.3 | 2 | Paise math tests | open | |
+| P2.3 | 2 | Paise math tests | done 2026-12-10 locally: MoneyRules.toPaise/fromPaise + tripwire test | |
 | P2.4 | 2 | Saved OpenAPI baseline plus a breaking-change diff | **partly done** 2026-12-10: committed `openapi/openapi.json` plus a drift test (Backend PR #140); the `oasdiff` breaking-change gate is not built | |
 | P3.1 | 3 | JVM memory flags in the Dockerfile | open | |
 | P3.2 | 3 | Isolate `NinjaDeliveryServiceApplicationTests` from prod Neon | open | |
 | P3.3 | 3 | App shows Decline without `ONLINE_ORDERS_DECLINE`, and staff then get signed out (with F20) | open | |
 | P3.4 | 3 | KOT period key uses the calendar date while bills use the business day | open | |
 | P4.1 | 4 | Server-owned `allowedActions` and one guarded status writer | open | |
-| P4.2 | 4 | Generated TypeScript types in each frontend (per D1 and Q2) | open | |
+| P4.2 | 4 | Generated TypeScript types in each frontend (per D1 and Q2) | types generated in Web, App, Rider (local branches, see run log) | |
 | P4.3 | 4 | Dead code removal | open | |
 | P4.4 | 4 | Minimal springdoc annotations so the API description is accurate | open | |
 | P5.1 | 5 | Phones stored as E.164 | open | |
@@ -88,9 +88,9 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F22 | Medium | correctness | Guest mutations act on check state loaded before the lock | SCHEDULE | S | 3 | open | |
 | F23 | Medium | correctness | Voiding an untracked sale can credit a later tracked batch | SCHEDULE | M | 3 | open | |
 | F24 | Medium | correctness | An additive restock retry applies twice | SCHEDULE | S | 3 | open | |
-| F25 | Medium | correctness | Reconciliation drops extra captured payments | SCHEDULE | M | 3 | open | |
+| F25 | Medium | correctness | Reconciliation drops extra captured payments | SCHEDULE | M | 3 | built (commit 1055b6e on feature/hardening; verified 2026-12-10) | |
 | F26 | Medium | correctness | Two checkouts can consume the same cart | SCHEDULE | S | 3 | open | |
-| F27 | Medium | correctness | An ambiguous refund can be resent after the lease expires | SCHEDULE | M | 3 | open | |
+| F27 | Medium | correctness | An ambiguous refund can be resent after the lease expires | SCHEDULE | M | 3 | paging hole built (commit 21e8620; verified 2026-12-10) | |
 | F28 | Medium | correctness | Schedule checkout retry can create a second Razorpay order | SCHEDULE | M | 3 | open | |
 | F29 | Medium | correctness | A stale delivery transition can undo a committed staff cancellation | SCHEDULE | S | 3 | open | |
 | F30 | Medium | correctness | Mapped column widths are not validated, so oversized input returns a 500 | SCHEDULE | S | 3 | open | |
