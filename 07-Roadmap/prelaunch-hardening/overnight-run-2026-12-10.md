@@ -129,3 +129,24 @@ Six blind, read-only Codex reviews (high effort) ran in parallel, one per area. 
 ### Checks run after the fixes
 - Backend: related tests (11 classes, including the embedded-Postgres decline race) green after golden regeneration; full suite 3947 tests, 0 failures. Commits `bba4a27` (MCP), `c696f21` (ops/CI), `574ba3f` (golden JSON), `14a104a` (decline).
 - MCP: 36/36, tsc clean. App and Rider: app-update 19/19 each, tsc clean. Web: tsc clean, consumer map current (230/326).
+
+## Neon review round (2026-12-10, after the Codex fixes)
+Two Gemini 4 Neon (medium) reviews of the most important logic only, run on the code after the Codex fixes: (1) the MCP auth chain, backend and gateway; (2) money and order state. Every finding below was checked against the code before it was fixed.
+
+### 1. MCP auth chain
+- **Open (Samivan, before MCP is switched on in prod), HIGH:** the projection lives only in the gateway, so a user who uses their MCP token directly (not through the gateway) gets raw responses. Customers get the delivery OTP, the full address with coordinates, and `razorpayOrderId`. Restaurants get customers' addresses and coordinates, and `my-shops` returns phone, GSTIN and FSSAI. Ownership checks hold on all 19 routes: nobody can read another user's or another shop's data. Recommendation: before setting `APP_MCP_JWT_SECRET` in prod, drop the same sensitive keys on the backend for MCP-token requests (one response filter keyed on the MCP audience, using the gateway's SENSITIVE_KEY list). This replaces open item "strip the OTP for MCP callers".
+- **Fixed (backend `e6759fc`):** a token with `iat` in the future (e.g. `iat` = next year, `exp` = `iat` + 1 h) passed the lifetime check and lived a year. It is now refused if `iat` is more than 60 s ahead, if `exp` is not after `iat`, or if `exp` is more than 168 h from now. The test now also proves the MCP secret must differ from the admin secret.
+- **Fixed (gateway `0e3a5da`):** shop-written names (shop, item, table, addon, group, cuisine, report names) reached the model unfenced, a prompt-injection path. They are now fenced, and every string under a free-text key, inside arrays too, is fenced.
+- **Fixed (gateway):** addons were projected as `name`, `quantity` and `price`, which do not exist on `OrderLineAddonDto`, so every addon came out null. They now show `addonName`, `groupName` and `sellingPrice`.
+- **Fixed (gateway):** a chunked response with no Content-Length was fully buffered before the size check. The body is now streamed and reading stops at the cap.
+- **Fixed (gateway):** id segments are UUID-only, the same rule as the backend, so `/orders/schedule/live` and `/api/orders/export` no longer pass the gateway check. Page counters must be numbers.
+- **Fixed (tests):** the page-size test now proves the default (10) and the refusal of 21. The projection fixture now carries real addons and injection text in the shop, item and table names.
+
+### 2. Money and order state
+- **Fixed (backend `9a3dc4f`), MEDIUM:** a seller decline that lost the race to an accept returned 200 with the order ACCEPTED, so the caller treated a refused decline as done. The customer cancel had the same shape (a lost race to PREPARING returned 200). Both now return the current order only when the winner also stopped it (CANCELLED or DECLINED). Otherwise they answer 409 "The order moved to X first; refresh and try again". Parameterised tests cover both.
+- **Fixed:** the decline and cancel CAS updates now stamp `updatedOn` (a bulk JPQL update skips `@PreUpdate`).
+- **Fixed:** the paise tripwire missed `setScale(...)` before `longValue()`, `HUNDRED` constants, `new BigDecimal(100)`, and paise-to-rupees through `divide`/`movePointLeft` on a paise-named value. It also false-matched `foo(BigDecimal.valueOf(x), 2)`. The regex is widened and tightened, with self-tests: 8 forms it must catch, and 4 percentage expressions from the codebase it must ignore.
+- **Confirmed clean:** all 15 replaced conversions behave exactly as before (rounding, scale, negatives, overflow). Side effects run only when the CAS wins, and the persistence context is cleared. The transition matrix tests the real `SellerOrderTransitions`. The golden files pin `217.00` and `-0.45` as MVC serializes them.
+
+### Checks
+- Gateway: 40/40, tsc clean. Backend: the related classes are green, including the embedded-Postgres cancel/decline race; full-suite result below.
