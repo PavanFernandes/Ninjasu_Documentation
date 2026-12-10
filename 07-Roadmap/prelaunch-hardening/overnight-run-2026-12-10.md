@@ -150,3 +150,6 @@ Two Gemini 4 Neon (medium) reviews of the most important logic only, run on the 
 
 ### Checks
 - Gateway: 40/40, tsc clean. Backend: the related classes are green, including the embedded-Postgres cancel/decline race; full suite 3965 tests, 0 failures, BUILD SUCCESS.
+
+## Merged into feature/hardening (2026-12-10)
+Backend #142 (merge `0f51fd6`), App #71 (`de1d02d`), Rider #17 (`f612d52`), Web #67 (`bfe8f5a`). Every CI job and every step passed before the merge. Nothing deploys from `feature/hardening` (deploys run only on `main`; the staging deploy is manual). The MCP gateway (`Ninjasu_MCP`) has no remote yet and stays local.
