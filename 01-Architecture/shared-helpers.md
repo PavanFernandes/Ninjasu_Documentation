@@ -61,4 +61,9 @@ Intended output changes in the same PR: POS amounts now group thousands ("₹1,2
 
 ## Backend (Ninjasu_Backend)
 
-Not surveyed.
+Not surveyed as a whole; rows are added as owners are built.
+
+| Job | Owner | Contract | Known copies (merge targets) |
+|---|---|---|---|
+| phone parse and format | `util/PhoneNumbers` (`parseStrict`, `parseLenient`, `Phone.storedForms`) | any spelling + optional ISO alpha-2 country (default `IN`) becomes E.164 via libphonenumber; strict = valid number (signup, invite, admin create, guest), lenient = possible number (login, lookups); invalid input throws `BusinessRuleViolationException` (400) | none (Firebase-only `AuthServiceImpl.normalizePhone` removed, P5.1) |
+| which countries may use phone login | `service/phone/PhoneLoginPolicy` (`forLogin`, `forEnrolment`) | admits a parsed phone only when `countries.phone_login_enabled` is true for its region | none |

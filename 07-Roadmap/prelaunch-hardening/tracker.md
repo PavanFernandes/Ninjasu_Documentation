@@ -36,7 +36,7 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P4.2 | 4 | Generated TypeScript types in each frontend (per D1 and Q2) | types generated in Web, App, Rider (local branches, see run log) | |
 | P4.3 | 4 | Dead code removal | open | |
 | P4.4 | 4 | Minimal springdoc annotations so the API description is accurate | open | |
-| P5.1 | 5 | Phones stored as E.164 | geld deep 2026-12-11, PROPOSED: [phones-and-time-zones-plan](./phones-and-time-zones-plan.md); wave 5 | |
+| P5.1 | 5 | Phones stored as E.164 | backend release N built: Backend PR #143 into `feature/hardening` (SQL `db_manual/hardening_phones_migration.sql` not run; release N+1 and clients to do); plan [phones-and-time-zones-plan](./phones-and-time-zones-plan.md) | |
 | P5.2 | 5 | Time zone per shop (IANA name) | geld deep 2026-12-11, PROPOSED: same plan (place-based zones, `TimeZones` owner); wave 5 | |
 | P5.3 | 5 | Instants in UTC | open | |
 | P5.4 | 5 | Currency on each order | open | |
