@@ -37,7 +37,7 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P4.3 | 4 | Dead code removal | open | |
 | P4.4 | 4 | Minimal springdoc annotations so the API description is accurate | open | |
 | P5.1 | 5 | Phones stored as E.164 | backend release N built: Backend PR #143 into `feature/hardening` (SQL `db_manual/hardening_phones_migration.sql` not run; release N+1 and clients to do); plan [phones-and-time-zones-plan](./phones-and-time-zones-plan.md) | |
-| P5.2 | 5 | Time zone per shop (IANA name) | backend PR A built: Backend PR #144 into `feature/hardening` (`shops.timezone`, `TimeZones` owner, INV-2, tripwire; SQL `db_manual/hardening_time_zones_migration.sql` not run); PR B (DTO instants, API-1) and clients to do; plan [phones-and-time-zones-plan](./phones-and-time-zones-plan.md) | |
+| P5.2 | 5 | Time zone per shop (IANA name) | backend PR A built: Backend PR #144 into `feature/hardening` (`shops.timezone`, `TimeZones` owner, INV-2, tripwire; SQL `db_manual/hardening_time_zones_migration.sql` run by Samivan 2026-12-10); PR B (DTO instants, API-1) and clients to do; plan [phones-and-time-zones-plan](./phones-and-time-zones-plan.md) | |
 | P5.3 | 5 | Instants in UTC | open | |
 | P5.4 | 5 | Currency on each order | open | |
 | P5.5 | 5 | `/api/v1`, error codes and frozen enums | open | |
