@@ -30,14 +30,14 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P3.1 | 3 | JVM memory flags in the Dockerfile | open | |
 | P3.2 | 3 | Isolate `NinjaDeliveryServiceApplicationTests` from prod Neon | open | |
 | P3.3 | 3 | App shows Decline without `ONLINE_ORDERS_DECLINE`, and staff then get signed out (with F20) | open | |
-| P3.4 | 3 | KOT period key uses the calendar date while bills use the business day | planned: TIME-3 in [phones-and-time-zones-plan](./phones-and-time-zones-plan.md), wave 5 | |
+| P3.4 | 3 | KOT period key uses the calendar date while bills use the business day | built: KOT period key = `BusinessDayResolver.today(shop)`, Backend PR #144 into `feature/hardening`; plan [phones-and-time-zones-plan](./phones-and-time-zones-plan.md) | |
 | P3.5 | 3 | Eat Now accepts orders outside shop opening hours (no server check; only the dine-in QR gate reads the hours) | open, wave 5; found by the time-zone audit 2026-12-11 (inferred, confirm first) | |
 | P4.1 | 4 | Server-owned `allowedActions` and one guarded status writer | open | |
 | P4.2 | 4 | Generated TypeScript types in each frontend (per D1 and Q2) | types generated in Web, App, Rider (local branches, see run log) | |
 | P4.3 | 4 | Dead code removal | open | |
 | P4.4 | 4 | Minimal springdoc annotations so the API description is accurate | open | |
 | P5.1 | 5 | Phones stored as E.164 | backend release N built: Backend PR #143 into `feature/hardening` (SQL `db_manual/hardening_phones_migration.sql` not run; release N+1 and clients to do); plan [phones-and-time-zones-plan](./phones-and-time-zones-plan.md) | |
-| P5.2 | 5 | Time zone per shop (IANA name) | geld deep 2026-12-11, PROPOSED: same plan (place-based zones, `TimeZones` owner); wave 5 | |
+| P5.2 | 5 | Time zone per shop (IANA name) | backend PR A built: Backend PR #144 into `feature/hardening` (`shops.timezone`, `TimeZones` owner, INV-2, tripwire; SQL `db_manual/hardening_time_zones_migration.sql` not run); PR B (DTO instants, API-1) and clients to do; plan [phones-and-time-zones-plan](./phones-and-time-zones-plan.md) | |
 | P5.3 | 5 | Instants in UTC | open | |
 | P5.4 | 5 | Currency on each order | open | |
 | P5.5 | 5 | `/api/v1`, error codes and frozen enums | open | |
