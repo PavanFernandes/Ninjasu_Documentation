@@ -27,11 +27,11 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P2.2 | 2 | Race tests: two requests on one order at once | merged 2026-12-09 into `feature/hardening` | Backend PR #138 |
 | P2.3 | 2 | Paise math tests | done 2026-12-10 locally: MoneyRules.toPaise/fromPaise + tripwire test | |
 | P2.4 | 2 | Saved OpenAPI baseline plus a breaking-change diff | **partly done** 2026-12-10: committed `openapi/openapi.json` plus a drift test (Backend PR #140); the `oasdiff` breaking-change gate is not built | |
-| P3.1 | 3 | JVM memory flags in the Dockerfile | open | |
-| P3.2 | 3 | Isolate `NinjaDeliveryServiceApplicationTests` from prod Neon | open | |
-| P3.3 | 3 | App shows Decline without `ONLINE_ORDERS_DECLINE`, and staff then get signed out (with F20) | open | |
+| P3.1 | 3 | JVM memory flags in the Dockerfile | BUILT 2026-12-11 on `hardening/p3-1-jvm-flags`, PR #147: `MaxRAMPercentage=60` + `ExitOnOutOfMemoryError`; prod RAM (8 GB) is Samivan's belief, unconfirmed; image build not run (no Docker locally) | |
+| P3.2 | 3 | Isolate `NinjaDeliveryServiceApplicationTests` from prod Neon | BUILT 2026-12-11 on `hardening/p3-2-drop-context-test`, PR #148: Samivan chose DELETE (empty test, ran nowhere); the 4 workflow exclusions and the CLAUDE.md guard lines removed; root cause (committed fallback prod credentials in `application.properties`) stays F2/P1.1 | |
+| P3.3 | 3 | App shows Decline without `ONLINE_ORDERS_DECLINE`, and staff then get signed out (with F20) | PARTLY BUILT 2026-12-11, App PR #72 (`hardening/p3-3-decline-permission`): Decline hidden on the shop orders screen without the permission (route now loads access via `useShopId`). OPEN: the notification Decline button still shows to everyone (store is session-only, empty in a background handler) and `fetchFn` still clears the session on any 403 (backend 403 = authenticated but not allowed, 401 = bad token): needs Samivan's decision | |
 | P3.4 | 3 | KOT period key uses the calendar date while bills use the business day | done (merged #144, 2026-12-10): KOT period key = `BusinessDayResolver.today(shop)`, Backend PR #144 into `feature/hardening`; plan [phones-and-time-zones-plan](./phones-and-time-zones-plan.md) | |
-| P3.5 | 3 | Eat Now accepts orders outside shop opening hours (no server check; only the dine-in QR gate reads the hours) | open, wave 5; found by the time-zone audit 2026-12-11 (inferred, confirm first) | |
+| P3.5 | 3 | Eat Now accepts orders outside shop opening hours (no server check; only the dine-in QR gate reads the hours) | BUILT 2026-12-11 on `hardening/p3-5-eatnow-hours` (uncommitted, not yet PR): gap confirmed; checkout-only gate in `OrderAssembler` via new `util/ShopHours`, also used by the dine-in gate; 71 related tests green | |
 | P4.1 | 4 | Server-owned `allowedActions` and one guarded status writer | open | |
 | P4.2 | 4 | Generated TypeScript types in each frontend (per D1 and Q2) | types generated in Web, App, Rider (local branches, see run log) | |
 | P4.3 | 4 | Dead code removal | open | |
@@ -99,7 +99,7 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F32 | Medium | correctness | Cart snapshots are shared across account transitions in the App | SCHEDULE | S | 3 | merged into feature/hardening (App; verified from commit tags 2026-12-11) | |
 | F33 | Medium | correctness | Web guest storage fallback can restore the previous table's token | SCHEDULE | S | 3 | merged into feature/hardening (Web; verified from commit tags 2026-12-11) | |
 | F34 | Medium | correctness | Cart add retries are not idempotent when the key is missing or regenerated | SCHEDULE | S | 3 | merged into feature/hardening (App; verified from commit tags 2026-12-11) | |
-| F35 | Medium | correctness | POS nested and takeaway routes ignore the parent check and order type | DEFER | S | 3 | open | |
+| F35 | Medium | correctness | POS nested and takeaway routes ignore the parent check and order type | DEFER | S | 3 | BUILT: Backend PR #149 (PosOrderScope; 404 on mismatch) | |
 | F36 | High | reuse | The business day and time zone have no single owner | SCHEDULE | M | 4 | Web half merged (business-day helper); Backend half open = TIME-1 in one-way-doors-plan | |
 | F37 | High | reuse | Stock-mode names are string literals at 27 sites while a StockMode enum exists unused | SCHEDULE | M | 4 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
 | F38 | High | reuse | Add-on validation exists in three copies | SCHEDULE | M | 4 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
@@ -116,7 +116,7 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F49 | Medium | reuse | The success response envelope is built by hand in controllers, with private ok() helpers | DEFER | L | 4 | open | |
 | F50 | Medium | tests | No route-level security tests for order, payment, shop-order, admin-order, webhook, guest, POS and stock routes | SCHEDULE | M | 2 | open | |
 | F51 | Medium | tests | Service-level role, permission and ownership gates are never proven to deny | SCHEDULE | M | 2 | open | |
-| F52 | Medium | tests | AddressSearchServiceImpl SSRF host allowlist, URL parsing and error mapping are untested | SCHEDULE | S | 2 | open | |
+| F52 | Medium | tests | AddressSearchServiceImpl SSRF host allowlist, URL parsing and error mapping are untested | SCHEDULE | S | 2 | BUILT: Backend PR #150 (also found+fixed: redirect hops were not re-checked; http now rejected) | |
 | F53 | Medium | tests | Order cancel and decline compare-and-set and group-member filters are verified by annotation text | SCHEDULE | M | 2 | open | |
 | F54 | Medium | tests | Schedule hold, stock-ledger and slot-capacity SQL never runs against PostgreSQL, and the checkout success path is not asserted | SCHEDULE | L | 2 | open | |
 | F55 | Medium | tests | The whole App POS feature has zero tests | SCHEDULE | M | 2 | open | |
