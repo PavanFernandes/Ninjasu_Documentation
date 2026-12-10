@@ -1,7 +1,7 @@
 ---
 id: ""
 type: how-to
-status: run-complete-awaiting-review
+status: done-merged
 apps: [backend, web, customer, rider]
 module: "prelaunch-hardening"
 anchors: []

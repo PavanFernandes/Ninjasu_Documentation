@@ -30,6 +30,8 @@ round (tracker P7.3).
 
 **Status 2026-12-09:** steps 1 and 2 done (report-only CI, all four repos). Step 4 done (Backend PR #138). Step 7 done for the three frontends (Web #66, App #69, Rider #16); backend ArchUnit merged 2026-12-10 (Backend PR #139, wave 3); step 8 springdoc 3.0.3 + customizers + committed spec built (Backend PR #140, wave 3), with generated types, `oasdiff`, the consumer map and the smoke test still to do. Steps 3 and 5 are Samivan's. Steps 6, 8 to 11 not started.
 
+**Status 2026-12-10 (wave 4 closed):** the overnight run (paise helper, golden JSON, transition and route matrices, MCP tokens and gateway, app-config force update, generated types and consumer maps, oasdiff, staging deploy-by-digest) passed 6 Codex and 2 Neon reviews, and all findings were fixed. It is merged into `feature/hardening`: Backend #142, App #71, Rider #17, Web #67. The gateway `Ninjasu_MCP` is local only, with no remote yet. Open: backend MCP redaction before prod, the staging environment plus `STAGING_HOST_FINGERPRINT` (step 5), and phone tests 11-12. Log: [overnight-run-2026-12-10.md](overnight-run-2026-12-10.md).
+
 ## MCP placement (decision, Claude's, at Samivan's request 2026-12-09)
 
 MCP is split in two parts so it cannot hold the launch hostage:
