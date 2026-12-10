@@ -30,6 +30,8 @@ Every time on screen describes something that happens at a place: a shop's day, 
 
 The user's selected location picks the shop or service area; the zone comes from that place.
 
+**Decided 2026-12-11 (Samivan, [plan](./phones-and-time-zones-plan.md) decision 2):** instants (when something happened) are shown in the viewer's device zone, not the place's. The place's zone in the table above decides only calendar rules: "today", the business day, KOT numbering, report ranges, opening hours, stock reset, Schedule slots and cut-offs. The shop zone is set by the platform admin at onboarding; the shop cannot change it.
+
 ## Audit (facts unless marked inferred)
 
 ### Backend

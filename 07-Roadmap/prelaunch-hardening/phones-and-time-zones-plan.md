@@ -1,7 +1,7 @@
 ---
 id: ""
 type: plan
-status: proposed
+status: final
 apps: [backend, web, customer, rider]
 module: "prelaunch-hardening"
 anchors: [P5.1, P5.2, P3.4, F36, TIME-1, INV-1]
@@ -27,11 +27,11 @@ Replaces P5.1 and P5.2/TIME-1 in [one-way-doors-plan](./one-way-doors-plan.md). 
 - Times sent without an offset (deliveries, riders, invites, service areas) → sent as instants with `Z`.
 - New shops take their zone from their country (`countries.default_timezone`), so a shop in another country needs no code change.
 
-**Decisions you need to make**
-| # | decision | options | recommended, and why | if you pick the other option |
-|---|---|---|---|---|
-| 1 | Allowed phone countries: where the list lives | (a) config property `app.phone.allowed-regions=IN` · (b) a column on `countries` | (a): opening a country also needs OTP provider setup, a deploy anyway; one place to read, no admin screen to build | (b) lets you open a country without a deploy, but needs a migration, an admin control and a cache |
-| 2 | When a shop's time zone can change | (a) set at creation; platform admin may change it only while the shop has no orders or bills; after that, a support task · (b) shop owner edits it any time in the shop form | (a): a change re-buckets every past report, KOT day and business day; an outlet does not move (Codex reached the same rule independently) | (b) one wrong click shifts the shop's whole history by hours |
+**Decisions (answered by Samivan 2026-12-11)**
+| # | decision | answer | what it means in the design |
+|---|---|---|---|
+| 1 | Allowed phone countries: where the list lives | per country we offer: phone login is enabled country by country | `countries.phone_login_enabled boolean NOT NULL DEFAULT false`, `IN` = true; `PhoneNumbers` accepts a number only if its parsed country has the flag on. Flipped by SQL until a countries admin screen exists (post-launch todo) |
+| 2 | Shop time zone | the admin sets it at onboarding (shop form, admin only); the shop cannot change it. Everything is saved as instants, and people see times in their own time zone | `shops.timezone` set by the platform admin at onboarding (default from `countries.default_timezone`); not in the owner's shop form. Instants (when something happened) are shown in the viewer's device zone. The shop zone decides only calendar rules: business day, KOT numbering, report "today" and ranges, opening hours, stock reset. Schedule slots and cut-offs stay in the service area's zone |
 
 **What geld decided for you:**
 - E.164 with a shape-only database check (`^\+[1-9][0-9]{7,14}$`); country rules live in libphonenumber, so a library update never invalidates stored rows.
@@ -53,7 +53,7 @@ Replaces P5.1 and P5.2/TIME-1 in [one-way-doors-plan](./one-way-doors-plan.md). 
 
 **Unknowns that could change this:** the PRE counts (any phone in a form the migration rule does not cover, any duplicate under two spellings); whether Message Central can send outside India and at what price (you, from their dashboard, only when a second country is planned).
 
-**Status:** PROPOSED — awaiting decisions · **Verdict:** APPROVED WITH CHANGES (release blocked on environment items) · geld deep, 2026-12-11 · previous: APPROVED WITH CHANGES (pending decision 1), 2026-12-11, in one-way-doors-plan
+**Status:** FINAL 2026-12-11 (code may start; PRE-1 to PRE-3 counts are required before the phone SQL runs at the deploy) · **Verdict:** APPROVED WITH CHANGES (release blocked on environment items) · geld deep, 2026-12-11 · previous: APPROVED WITH CHANGES (pending decision 1), 2026-12-11, in one-way-doors-plan
 **Target:** Neon Postgres 11+ (version unrecorded) · schema by `ddl-auto=update` (`application.properties:32`) plus hand-run `db_manual/*.sql`; no Flyway yet · pooling mode unrecorded · one Spring Boot container on EC2, JVM pinned to UTC.
 **Lenses run:** 0, 1, 2, 3, 4, 6, 7, 8 · **skipped:** 5 money (no amounts change) · **reference designs:** skipped (only "known problem class" holds of the three gate conditions).
 **Codex second opinion:** blind run 2026-12-11: agreed 9, Codex-only verified 5 (adopted as PHONE-1, MIG-4, INV-3, CLIENT-1, decision 2 wording), disagreements 2 (decided below in "Codex trace").
@@ -263,6 +263,8 @@ ALTER TABLE public.bills ALTER COLUMN outlet_phone TYPE varchar(20);
 -- Zones expand (before the backend deploy)
 ALTER TABLE public.shops ADD COLUMN timezone varchar(50) NOT NULL DEFAULT 'Asia/Kolkata';
 ALTER TABLE public.countries ADD COLUMN default_timezone varchar(50) NOT NULL DEFAULT 'Asia/Kolkata';
+ALTER TABLE public.countries ADD COLUMN phone_login_enabled boolean NOT NULL DEFAULT false;
+UPDATE public.countries SET phone_login_enabled = true WHERE code = 'IN';
 
 -- Phone migrate (after release N is live)
 UPDATE public.users SET phone = '+91' || phone WHERE phone ~ '^[6-9][0-9]{9}$';
@@ -290,14 +292,25 @@ Lens 0 result:
 |---|---|---|---|---|
 | 1.0 | one-way-doors | 2026-12-11 | 10-digit rule, IST owner in code | India-only default |
 | 2.0 | before `main` | 2026-12-11 | E.164 + libphonenumber; `shops.timezone` + owner | Samivan: country-agnostic now |
+| 2.1 | before `main` | 2026-12-11 | allowed countries as `countries.phone_login_enabled`; shop zone admin-only at onboarding; instants shown in the viewer's zone | Samivan's decisions 1 and 2 |
 
-### Locked decisions (handoff to /gcp and /judge) — filled at the gate
+### Locked decisions (handoff to /gcp and /judge)
 | id | decision | enforced where | code paths that must honour it |
 |---|---|---|---|
+| L1 | a stored identity phone is E.164 | `PhoneNumbers` + CHECK on `users`, `shop_invites`, `guest_session`, `delivery.customer_phone` | every phone entry point in INV-1; Message Central send; Firebase claim |
+| L2 | phone login only for countries with `countries.phone_login_enabled` | `PhoneNumbers` (strict for signup, invite, admin create; lookup of an existing account only parses: PHONE-1) | send OTP, verify, PIN, signup, invite, admin create, guest start/join |
+| L3 | the API takes an optional ISO alpha-2 `country`, default `IN`; never a dial code | request DTOs | all phone-taking requests |
+| L4 | `shops.timezone` is set by the platform admin at onboarding; the shop owner cannot change it | service (admin-only field) | shop create/update (admin vs owner paths), Web shop form |
+| L5 | calendar rules use the place's zone: shop zone for business day, KOT, reports, opening hours, stock; area zone for Schedule | `TimeZones` + tripwire test | the ~10 IST sites, `BusinessDayResolver`, `PosOrderServiceImpl:116`, ticket-issue services |
+| L6 | instants leave the API with `Z` and are shown in the viewer's device zone | DTO mappers + ArchUnit rule (no `LocalDateTime` in `dto`) + client helpers | the 9 DTOs in API-1; Web, App, Rider display helpers |
+| L7 | phone rollout: release N reads both forms, SQL, release N+1 drops the national form | release order | login lookup, OTP limiter key |
 
 ### Approval record
 | finding or decision | option chosen | by | date |
 |---|---|---|---|
+| decision 1: allowed phone countries | per country, flag on `countries` | Samivan | 2026-12-11 |
+| decision 2: shop time zone | admin sets at onboarding, shop cannot change; instants shown in the viewer's zone, shop zone for calendar rules | Samivan (calendar-rule split proposed by Claude, to confirm) | 2026-12-11 |
+| must-changes INV-1, MIG-1 to MIG-3, API-1, TIME-3 | as written | geld default (no objection) | 2026-12-11 |
 
 ## System design
 
@@ -320,7 +333,7 @@ flowchart LR
 ### Main flows
 - **Login:** input → `PhoneNumbers.normalize(raw, country ?: IN)` → allowed-country check → limiter on E.164 → `findByPhone(E.164)` (release N: or the national form) → OTP via provider with parsed country code.
 - **Business day:** a POS write loads the shop → `TimeZones.forShop(shop)` → `BusinessDayResolver.today(zone, startHour)` → KOT period key, bill date, report range.
-- **Display:** a response carries `timeZone`; the client helper formats instants in that zone; the device zone is used only for device-made times.
+- **Display (decision 2):** timestamps travel as instants and each client shows them in the viewer's device zone. A response carries `timeZone` only where a calendar rule needs the place: the business day, report ranges, opening hours (shop zone) and Schedule slots and cut-offs (area zone, already built).
 
 ### Decisions
 | decision | options | chosen | negative consequence | revisit when |
