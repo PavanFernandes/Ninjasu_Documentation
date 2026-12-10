@@ -114,7 +114,7 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F47 | High | reuse | App hooks and rows are copied: the Schedule groups hooks and the POS order-line row | SCHEDULE | M | 4 | merged into feature/hardening (App; verified from commit tags 2026-12-11) | |
 | F48 | High | reuse | The Rider delivery and hand-over code length is defined in two screens | SCHEDULE | S | 4 | merged into feature/hardening (Rider; verified from commit tags 2026-12-11) | |
 | F49 | Medium | reuse | The success response envelope is built by hand in controllers, with private ok() helpers | DEFER | L | 4 | open | |
-| F50 | Medium | tests | No route-level security tests for order, payment, shop-order, admin-order, webhook, guest, POS and stock routes | SCHEDULE | M | 2 | open | |
+| F50 | Medium | tests | No route-level security tests for order, payment, shop-order, admin-order, webhook, guest, POS and stock routes | SCHEDULE | M | 2 | BUILT: Backend PR #151 (500-case route x caller matrix; mutation-checked). Generated-from-spec matrix still open | |
 | F51 | Medium | tests | Service-level role, permission and ownership gates are never proven to deny | SCHEDULE | M | 2 | open | |
 | F52 | Medium | tests | AddressSearchServiceImpl SSRF host allowlist, URL parsing and error mapping are untested | SCHEDULE | S | 2 | BUILT: Backend PR #150 (also found+fixed: redirect hops were not re-checked; http now rejected) | |
 | F53 | Medium | tests | Order cancel and decline compare-and-set and group-member filters are verified by annotation text | SCHEDULE | M | 2 | open | |
