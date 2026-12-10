@@ -30,13 +30,14 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P3.1 | 3 | JVM memory flags in the Dockerfile | open | |
 | P3.2 | 3 | Isolate `NinjaDeliveryServiceApplicationTests` from prod Neon | open | |
 | P3.3 | 3 | App shows Decline without `ONLINE_ORDERS_DECLINE`, and staff then get signed out (with F20) | open | |
-| P3.4 | 3 | KOT period key uses the calendar date while bills use the business day | open | |
+| P3.4 | 3 | KOT period key uses the calendar date while bills use the business day | planned: TIME-3 in [phones-and-time-zones-plan](./phones-and-time-zones-plan.md), wave 5 | |
+| P3.5 | 3 | Eat Now accepts orders outside shop opening hours (no server check; only the dine-in QR gate reads the hours) | open, wave 5; found by the time-zone audit 2026-12-11 (inferred, confirm first) | |
 | P4.1 | 4 | Server-owned `allowedActions` and one guarded status writer | open | |
 | P4.2 | 4 | Generated TypeScript types in each frontend (per D1 and Q2) | types generated in Web, App, Rider (local branches, see run log) | |
 | P4.3 | 4 | Dead code removal | open | |
 | P4.4 | 4 | Minimal springdoc annotations so the API description is accurate | open | |
-| P5.1 | 5 | Phones stored as E.164 | open | |
-| P5.2 | 5 | Time zone per shop (IANA name) | open | |
+| P5.1 | 5 | Phones stored as E.164 | geld deep 2026-12-11, PROPOSED: [phones-and-time-zones-plan](./phones-and-time-zones-plan.md); wave 5 | |
+| P5.2 | 5 | Time zone per shop (IANA name) | geld deep 2026-12-11, PROPOSED: same plan (place-based zones, `TimeZones` owner); wave 5 | |
 | P5.3 | 5 | Instants in UTC | open | |
 | P5.4 | 5 | Currency on each order | open | |
 | P5.5 | 5 | `/api/v1`, error codes and frozen enums | open | |
@@ -77,41 +78,41 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F11 | Medium | security | Out-of-scope ids answer with distinguishable errors | SCHEDULE | M | 3 | merged (BE #135) | 2026-12-08 |
 | F12 | Medium | security | Remaining authenticated inputs without caps (cart add-ons, cart lines, test push, route response, slot count) | DEFER | M | 3 | open | |
 | F13 | High | correctness | Concurrent POS voids credit stock twice | DO NOW | S | 3 | merged (BE #130) | 2026-12-08 |
-| F14 | High | correctness | KOT retries mint a fresh idempotency key (guest, staff, Web guest, App fireKot) | SCHEDULE | M | 3 | open | |
-| F15 | High | correctness | Add-on create and Eat Now cart add claim the idempotency key after the write | SCHEDULE | M | 3 | open | |
-| F16 | High | correctness | Concurrent Eat Now adds overwrite each other's quantity | SCHEDULE | S | 3 | open | |
-| F17 | High | correctness | App cart snapshots commit out of order | SCHEDULE | M | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
-| F18 | High | correctness | Rider app HTTP requests have no application deadline | SCHEDULE | S | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
-| F19 | Medium | correctness | App Eat Now add failure leaves the optimistic quantity applied | SCHEDULE | S | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
-| F20 | Medium | correctness | A late 401 or 403 signs out a newer session (App and Rider) | SCHEDULE | S | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
-| F21 | Medium | correctness | App write requests have no timeout | SCHEDULE | M | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
-| F22 | Medium | correctness | Guest mutations act on check state loaded before the lock | SCHEDULE | S | 3 | open | |
-| F23 | Medium | correctness | Voiding an untracked sale can credit a later tracked batch | SCHEDULE | M | 3 | open | |
-| F24 | Medium | correctness | An additive restock retry applies twice | SCHEDULE | S | 3 | open | |
+| F14 | High | correctness | KOT retries mint a fresh idempotency key (guest, staff, Web guest, App fireKot) | SCHEDULE | M | 3 | merged into feature/hardening (Backend, Web, App; verified from commit tags 2026-12-11) | |
+| F15 | High | correctness | Add-on create and Eat Now cart add claim the idempotency key after the write | SCHEDULE | M | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F16 | High | correctness | Concurrent Eat Now adds overwrite each other's quantity | SCHEDULE | S | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F17 | High | correctness | App cart snapshots commit out of order | SCHEDULE | M | 3 | merged into feature/hardening (App, review rework included; verified from commit tags 2026-12-11) | |
+| F18 | High | correctness | Rider app HTTP requests have no application deadline | SCHEDULE | S | 3 | merged into feature/hardening (Rider, review rework included; verified from commit tags 2026-12-11) | |
+| F19 | Medium | correctness | App Eat Now add failure leaves the optimistic quantity applied | SCHEDULE | S | 3 | merged into feature/hardening (App; verified from commit tags 2026-12-11) | |
+| F20 | Medium | correctness | A late 401 or 403 signs out a newer session (App and Rider) | SCHEDULE | S | 3 | merged into feature/hardening (App + Rider, review rework included; verified from commit tags 2026-12-11) | |
+| F21 | Medium | correctness | App write requests have no timeout | SCHEDULE | M | 3 | merged into feature/hardening (App, review rework included; verified from commit tags 2026-12-11) | |
+| F22 | Medium | correctness | Guest mutations act on check state loaded before the lock | SCHEDULE | S | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F23 | Medium | correctness | Voiding an untracked sale can credit a later tracked batch | SCHEDULE | M | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F24 | Medium | correctness | An additive restock retry applies twice | SCHEDULE | S | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
 | F25 | Medium | correctness | Reconciliation drops extra captured payments | SCHEDULE | M | 3 | built (commit 1055b6e on feature/hardening; verified 2026-12-10) | |
-| F26 | Medium | correctness | Two checkouts can consume the same cart | SCHEDULE | S | 3 | open | |
+| F26 | Medium | correctness | Two checkouts can consume the same cart | SCHEDULE | S | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
 | F27 | Medium | correctness | An ambiguous refund can be resent after the lease expires | SCHEDULE | M | 3 | paging hole built (commit 21e8620; verified 2026-12-10) | |
-| F28 | Medium | correctness | Schedule checkout retry can create a second Razorpay order | SCHEDULE | M | 3 | open | |
-| F29 | Medium | correctness | A stale delivery transition can undo a committed staff cancellation | SCHEDULE | S | 3 | open | |
-| F30 | Medium | correctness | Mapped column widths are not validated, so oversized input returns a 500 | SCHEDULE | S | 3 | open | |
-| F31 | Medium | correctness | Rider location ping accepts out-of-range coordinates | SCHEDULE | S | 3 | open | |
-| F32 | Medium | correctness | Cart snapshots are shared across account transitions in the App | SCHEDULE | S | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
-| F33 | Medium | correctness | Web guest storage fallback can restore the previous table's token | SCHEDULE | S | 3 | open | |
-| F34 | Medium | correctness | Cart add retries are not idempotent when the key is missing or regenerated | SCHEDULE | S | 3 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
+| F28 | Medium | correctness | Schedule checkout retry can create a second Razorpay order | SCHEDULE | M | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F29 | Medium | correctness | A stale delivery transition can undo a committed staff cancellation | SCHEDULE | S | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F30 | Medium | correctness | Mapped column widths are not validated, so oversized input returns a 500 | SCHEDULE | S | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F31 | Medium | correctness | Rider location ping accepts out-of-range coordinates | SCHEDULE | S | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F32 | Medium | correctness | Cart snapshots are shared across account transitions in the App | SCHEDULE | S | 3 | merged into feature/hardening (App; verified from commit tags 2026-12-11) | |
+| F33 | Medium | correctness | Web guest storage fallback can restore the previous table's token | SCHEDULE | S | 3 | merged into feature/hardening (Web; verified from commit tags 2026-12-11) | |
+| F34 | Medium | correctness | Cart add retries are not idempotent when the key is missing or regenerated | SCHEDULE | S | 3 | merged into feature/hardening (App; verified from commit tags 2026-12-11) | |
 | F35 | Medium | correctness | POS nested and takeaway routes ignore the parent check and order type | DEFER | S | 3 | open | |
-| F36 | High | reuse | The business day and time zone have no single owner | SCHEDULE | M | 4 | open | |
-| F37 | High | reuse | Stock-mode names are string literals at 27 sites while a StockMode enum exists unused | SCHEDULE | M | 4 | open | |
-| F38 | High | reuse | Add-on validation exists in three copies | SCHEDULE | M | 4 | open | |
-| F39 | High | reuse | Cart quantity rule, default cap and adder logic are duplicated | SCHEDULE | M | 4 | open | |
-| F40 | High | reuse | Refund and payment policy is copied: refund key, refund-gate, signature check, gateway error classifier | SCHEDULE | M | 4 | open | |
-| F41 | High | reuse | Operational limits are defined more than once and enforced at one site | SCHEDULE | S | 4 | open | |
-| F42 | High | reuse | The close-the-check flow is written twice (recordPayment and writeOffCheck) | SCHEDULE | M | 4 | open | |
-| F43 | High | reuse | The HTTP client is forked: App addToCart and placeOrder bypass fetchFn, and the Rider fetchFn is a stale fork | SCHEDULE | M | 4 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
-| F44 | High | reuse | Razorpay sheet options are built twice and the Eat Now copy skips the shared builder | SCHEDULE | S | 4 | open | |
-| F45 | High | reuse | The Web bill is rendered by two parallel implementations that already print differently | SCHEDULE | M | 4 | open | |
-| F46 | High | reuse | Web staff POS and guest app copy the menu types, draft-cart helpers and kitchen line block | SCHEDULE | M | 4 | open | |
-| F47 | High | reuse | App hooks and rows are copied: the Schedule groups hooks and the POS order-line row | SCHEDULE | M | 4 | open | |
-| F48 | High | reuse | The Rider delivery and hand-over code length is defined in two screens | SCHEDULE | S | 4 | built on batch branch, in review (App+Rider; rework in reviews/2026-12-08-batch-app-rider-review.md) | |
+| F36 | High | reuse | The business day and time zone have no single owner | SCHEDULE | M | 4 | Web half merged (business-day helper); Backend half open = TIME-1 in one-way-doors-plan | |
+| F37 | High | reuse | Stock-mode names are string literals at 27 sites while a StockMode enum exists unused | SCHEDULE | M | 4 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F38 | High | reuse | Add-on validation exists in three copies | SCHEDULE | M | 4 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F39 | High | reuse | Cart quantity rule, default cap and adder logic are duplicated | SCHEDULE | M | 4 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F40 | High | reuse | Refund and payment policy is copied: refund key, refund-gate, signature check, gateway error classifier | SCHEDULE | M | 4 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F41 | High | reuse | Operational limits are defined more than once and enforced at one site | SCHEDULE | S | 4 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F42 | High | reuse | The close-the-check flow is written twice (recordPayment and writeOffCheck) | SCHEDULE | M | 4 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
+| F43 | High | reuse | The HTTP client is forked: App addToCart and placeOrder bypass fetchFn, and the Rider fetchFn is a stale fork | SCHEDULE | M | 4 | merged into feature/hardening (App + Rider; verified from commit tags 2026-12-11) | |
+| F44 | High | reuse | Razorpay sheet options are built twice and the Eat Now copy skips the shared builder | SCHEDULE | S | 4 | merged into feature/hardening (App; verified from commit tags 2026-12-11) | |
+| F45 | High | reuse | The Web bill is rendered by two parallel implementations that already print differently | SCHEDULE | M | 4 | merged into feature/hardening (Web; verified from commit tags 2026-12-11) | |
+| F46 | High | reuse | Web staff POS and guest app copy the menu types, draft-cart helpers and kitchen line block | SCHEDULE | M | 4 | merged into feature/hardening (Web; verified from commit tags 2026-12-11) | |
+| F47 | High | reuse | App hooks and rows are copied: the Schedule groups hooks and the POS order-line row | SCHEDULE | M | 4 | merged into feature/hardening (App; verified from commit tags 2026-12-11) | |
+| F48 | High | reuse | The Rider delivery and hand-over code length is defined in two screens | SCHEDULE | S | 4 | merged into feature/hardening (Rider; verified from commit tags 2026-12-11) | |
 | F49 | Medium | reuse | The success response envelope is built by hand in controllers, with private ok() helpers | DEFER | L | 4 | open | |
 | F50 | Medium | tests | No route-level security tests for order, payment, shop-order, admin-order, webhook, guest, POS and stock routes | SCHEDULE | M | 2 | open | |
 | F51 | Medium | tests | Service-level role, permission and ownership gates are never proven to deny | SCHEDULE | M | 2 | open | |

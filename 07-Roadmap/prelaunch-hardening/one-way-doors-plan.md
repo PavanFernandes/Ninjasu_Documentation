@@ -93,6 +93,8 @@ ALTER TABLE public.shop_invites VALIDATE CONSTRAINT shop_invites_phone_in_mobile
 #### Fine now, revisit at a trigger
 **P5.1-later · E.164** — revisit when a second country is decided. Expand: widen nothing (length 20 fits E.164); migrate `'+91' || phone` in one transaction per table with the login lookup accepting both forms for one release; contract: drop the 10-digit rule, add `^\+[1-9][0-9]{7,14}$`; Message Central gets the country code from the number.
 
+**P5.2 update 2026-12-11:** Samivan wants the zone decided per place and product now; audit and proposed shared owner in [time-zone-audit](./time-zone-audit.md), which widens TIME-1 and this item. Pending /geld.
+
 **P5.2-later · `shops.timezone`** — revisit when the first shop outside IST is signed. `ALTER TABLE shops ADD COLUMN timezone varchar(50) NOT NULL DEFAULT 'Asia/Kolkata'` (metadata only on Postgres 11+), validated like `service_areas.timezone`; after TIME-1 only the owner reads it.
 
 **TIME-2 · sensitivity** — `LocalDateTime` columns are correct only while every writer runs with the JVM pinned to UTC. Revisit when a second writer (another service, a SQL job using `now()` in a non-UTC session) appears, or at the Flyway move (P1.5): convert to `timestamptz` then. Today's IST-written legacy rows are test data; if any must survive launch, list them.
@@ -126,6 +128,7 @@ ALTER TABLE public.shop_invites VALIDATE CONSTRAINT shop_invites_phone_in_mobile
 | finding or decision | option chosen | by | date |
 |---|---|---|---|
 | P5.6 force update | block (dialog cannot be dismissed) | Samivan | 2026-12-11 |
+| P5.1 phones (decision 1) | country-agnostic now; replaces option (a). E.164 storage, validated by libphonenumber (no regex table of our own) through ONE shared backend function, mirrored by one client helper per app. Launch allows India only (other countries cannot receive the OTP SMS): an allowed-countries list, default `IN`. No country picker now; the API takes an optional ISO country code (`IN`, not `+91`) so a later picker (chosen, or from location) needs no backend change. Design goes back through /geld before code | Samivan | 2026-12-11 |
 
 ## System design
 
