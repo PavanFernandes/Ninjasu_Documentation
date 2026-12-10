@@ -82,3 +82,50 @@ Known limits, not fixed: an MCP token cannot be revoked before it expires (24 h 
 | Rider | tsc, consumer map, dep-cruiser, lint, jest: all pass |
 | App | tsc, consumer map, dep-cruiser, lint, jest: all pass |
 | Ninjasu_MCP | typecheck, 27 tests: pass; its path list matches `McpScopes` |
+
+## Codex review round (2026-12-10, after the run)
+
+Six blind, read-only Codex reviews (high effort) ran in parallel, one per area. Each finding was checked against the code before any fix. Verdicts: **fixed**, **rejected** (with the reason), or **open** (needs Samivan or a phone). Prompts, diffs and raw outputs were kept in the session scratchpad only.
+
+### 1. Backend MCP tokens
+- **Fixed:** listed id segments matched any word, so `orders/schedule/*` already exposed `cant-make`, `count` and `live`, and a future `GET /api/orders/export` would have been exposed too. McpScopes now matches segment by segment, and an `{id}` segment must be a UUID. A test freezes the exact 19 operations allowed in the committed spec.
+- **Fixed:** an MCP-signed token without `exp`, `iat` or `jti`, or one that lives longer than 168 h, is now refused.
+- **Fixed:** keys that differ only in trailing zero bytes sign alike under HMAC. The startup check now treats them as equal, for the user/admin pair too.
+- **Fixed:** `expiresAt` in the mint response is now the signed `exp`. The test asserts the signed lifetime at both bounds.
+- **Rejected:** "GETs run payment reconciliation". Three customer GETs call `reconcileIfStale`, which converges a stale checkout to the gateway's truth, as the scheduled sweep does anyway. The token cannot choose the outcome. Documented in `McpScopes`.
+- **Rejected:** an admin session can mint a token. It is the same `User`, and the MCP token drops ADMIN/OPS, so nothing is gained.
+- **Rejected:** context-path mismatch (no context path is used). Rate-limit reset on restart: in-memory limiters are the project pattern.
+- **Open (decision):** `GET /api/orders/{id}` returns the live delivery OTP to the customer's own MCP token. The gateway drops it, but a direct call with the token does not. Stripping it for MCP callers needs a caller flag in the service layer. Recommendation: do it before MCP is enabled in production.
+
+### 2. Backend money
+- **No changed paise value** in the 15 replaced conversions (each one compared old vs new).
+- **Fixed:** the golden JSON test used the Jackson 2 mapper, but MVC writes with Jackson 3. Proof: the regenerated golden files list fields alphabetically, as production does. The test now takes the mapper from Boot's own `JacksonAutoConfiguration`.
+- **Fixed:** the golden fixtures now reconcile the way checkout rounds: total rounded to the rupee, `roundOff` -0.45, checkout `amount` 21200.
+- **Fixed:** the paise tripwire now also catches truncating `intValue()` / `longValue()` after a two-place shift.
+- **Fixed (pre-existing bug, October):** a seller decline validated against PLACED could overwrite a concurrent ACCEPTED, because the compare-and-set allowed both. Decline now uses `markDeclinedIfStatus` (the validated status only). The embedded-Postgres race test passes.
+- **Rejected:** overflow on `1E+100000000` in route split (the input is bounded by numeric(10,2) columns).
+
+### 3. Backend ops and CI
+- **Fixed:** deploy check used liveness, which turns UP before the 18 start-up runners (schema guards, backfills) finish. Readiness is now public too (no details, no DB check in its group), and the staging deploy waits for readiness.
+- **Fixed (staging deploy-by-digest):** lowercase GHCR owner (the push would have failed on `PavanFernandes`); `packages: write` only on the image job; deploy job bound to a `staging` environment; SSH host fingerprint pinned; digest must be `sha256:` + 64 hex; reason must not be blank; a failed `docker run` now rolls back; previous image kept by immutable ID; fixed readiness URL with curl timeouts (the free-form health path input is gone); refuses to deploy if `~/ninja.env` has no `DB_URL`; `set -eu` replaces the action's per-line `script_stop`.
+- **Fixed:** oasdiff compares against the PR's exact base commit.
+- **Open (Samivan, before the first staging run):** create the GitHub environment `staging` (deployment-branch rule) holding the secrets, add `STAGING_HOST_FINGERPRINT`, and land the workflow file on the default branch (`workflow_dispatch` needs it there).
+- **Rejected:** "make oasdiff blocking" (report-only is the agreed stage plan). "Springdoc on via env var outside dev" (an explicit operator choice). "Route matrix misses undocumented routes" (the spec comes from the controllers; no `@Hidden` exists). App-config placeholder edge case (low, no fix).
+- **Noted, pre-existing:** the fallback DB credentials in `application.properties` (Samivan owns the rotation, security findings 2026-10-13).
+
+### 4. MCP gateway (Ninjasu_MCP `63f1f89`)
+- **Fixed:** the base URL must be https (http only for localhost) and an origin only, checked at startup; redirects are refused; id segments are `[A-Za-z0-9_-]+`, so `..` and `%2e` never match; the request URL is re-checked after building; the size cap counts bytes; a non-object JSON body or a failed body read becomes a friendly error; API error messages are fenced as untrusted text; projection passes scalars only; `deliveryLabel` is fenced; `deliveryFormattedAddress` (Schedule group detail) is dropped; `__proto__` keys are skipped; the fence test now fails if stripping is removed. 36 tests, tsc clean.
+
+### 5. Force-update dialog (App `5b9e012`, Rider `3638fed`)
+- **Fixed:** latest-request-wins (an older response can no longer apply a superseded minimum); a test for minimum `2.0.0-beta`.
+- **Rejected (deliberate):** "clear the block when a later check fails". A failed check keeps the last answer. Phone test 12 covers the recovery.
+- **Rejected:** Number precision on absurd version parts; anonymous request (the public route already ignores a bad token).
+- **Open (phone):** iOS may refuse the update dialog while the guest login prompt is open. Phone test 11.
+
+### 6. Generated types and consumer maps (App `5adbcbe`, Rider `fe71d11`, Web `98b4f9c` `f69defe`)
+- **Fixed:** Web's vendored spec was stale (missing app-config and MCP tokens): synced, types and map regenerated. CRLF is normalised before scanning. The CI no-diff checks also fail on new untracked generated files. App got the report-only generated-types job. The stale-map message names the package script.
+- **Open (known limits, written at the top of each script):** a path built from a variable alternative (`${kind}`), a base-URL constant holding an absolute origin, and a verb read from another call in the same file are not seen. The pilot contract checks do not catch a type change on a field already in the tolerated-mismatch list. Both stay report-only until improved.
+
+### Checks run after the fixes
+- Backend: related tests (11 classes, including the embedded-Postgres decline race) green after golden regeneration; full suite 3947 tests, 0 failures. Commits `bba4a27` (MCP), `c696f21` (ops/CI), `574ba3f` (golden JSON), `14a104a` (decline).
+- MCP: 36/36, tsc clean. App and Rider: app-update 19/19 each, tsc clean. Web: tsc clean, consumer map current (230/326).
