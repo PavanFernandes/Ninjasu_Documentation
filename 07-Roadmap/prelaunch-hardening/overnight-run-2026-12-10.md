@@ -149,4 +149,4 @@ Two Gemini 4 Neon (medium) reviews of the most important logic only, run on the 
 - **Confirmed clean:** all 15 replaced conversions behave exactly as before (rounding, scale, negatives, overflow). Side effects run only when the CAS wins, and the persistence context is cleared. The transition matrix tests the real `SellerOrderTransitions`. The golden files pin `217.00` and `-0.45` as MVC serializes them.
 
 ### Checks
-- Gateway: 40/40, tsc clean. Backend: the related classes are green, including the embedded-Postgres cancel/decline race; full-suite result below.
+- Gateway: 40/40, tsc clean. Backend: the related classes are green, including the embedded-Postgres cancel/decline race; full suite 3965 tests, 0 failures, BUILD SUCCESS.
