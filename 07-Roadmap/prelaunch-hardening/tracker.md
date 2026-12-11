@@ -120,5 +120,5 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F53 | Medium | tests | Order cancel and decline compare-and-set and group-member filters are verified by annotation text | SCHEDULE | M | 2 | BUILT: Backend PR #153 (27 cases on PostgreSQL; mutation-checked; Codex review fixed) | |
 | F54 | Medium | tests | Schedule hold, stock-ledger and slot-capacity SQL never runs against PostgreSQL, and the checkout success path is not asserted | SCHEDULE | L | 2 | open | |
 | F55 | Medium | tests | The whole App POS feature has zero tests | SCHEDULE | M | 2 | open | |
-| F56 | Medium | tests | The Eat Now cart write layer has no behaviour test | SCHEDULE | M | 2 | open | |
+| F56 | Medium | tests | The Eat Now cart write layer has no behaviour test | SCHEDULE | M | 2 | BUILT: App branch `hardening/f56-cart-mutations-tests` (local, no PR yet): the add rollback, key reuse and sequencing were already tested (F17/F19/F32/F34); added 34 cases for the guards, conflict flow, steppers and remove/select/clear/accept paths; 10 hook mutations all caught | |
 | F57 | Medium | tests | The Web shop test suite never gates a merge and the only POS end-to-end test is stale | SCHEDULE | M | 1 | open | |
