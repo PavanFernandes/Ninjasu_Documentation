@@ -1,0 +1,60 @@
+# P4.1 devil's advocate: server-owned `allowedActions` + one guarded status writer
+
+Date 2026-12-12. Verdict: **proceed with conditions** (C1 to C8). No SQL or schema change is involved, so `/geld` does not apply.
+Status of the code: nothing built. Tracker row: [P4.1](./tracker.md).
+
+## Facts found (by mechanism, not by name)
+
+- `allowedActions` exists nowhere: no match in Backend, App, Web or Rider.
+- `OrderStatus` is one enum used by **five different machines**: Eat Now delivery (`SellerOrderTransitions`, 26 lines, called only from `OrderServiceImpl.updateOrderStatus`), Schedule member (`ScheduleMemberTransitions`), POS dine-in and takeaway (`PosOrderServiceImpl.validatePosStatusTransition`), payment-driven states (`PENDING_PAYMENT`, `PAYMENT_FAILED`, `PLACED`, `SCHEDULED` set by `EatNowCheckout`, `EatNowConfirmation`, `ScheduleCheckoutWriter`, `GroupPaymentSettlement`), and the cancel and void paths (customer cancel, POS void, counter-sale void, ticket-issue decline).
+- Writers of `Order.status`: **13 entity-setter call sites** (CounterSaleServiceImpl:140, OrderServiceImpl:109 and :405, PosOrderServiceImpl:126, :359 and :411, TableCheckServiceImpl:422, EatNowCheckout:88 and :168, EatNowConfirmation:69 and :76, ScheduleCheckoutWriter:138, GroupPaymentSettlement:164 and :185, OpsScheduleTicketIssueApprovalServiceImpl:320) **plus 3 compare-and-set `@Modifying` queries** in `OrderRepository` (lines 214, 221, 228). The CAS queries exist on purpose: they are the F53 race protection for cancel vs decline vs capture.
+- `Delivery.status` already has one writer, `DeliveryStatusWriter`. Other status-bearing entities (`TableCheck`, `Bill`, `PaymentRefund`, `GuestOrderRequest`, `DeliveryCashCollection`, `CartSession`) are separate machines.
+- Clients derive actions from raw status today: 18 App files, 13 Web files and 3 Rider files mention order statuses or status-to-action logic (for example `KdsTicketCard.tsx` computes `nextStatus` itself).
+- `OrderResponse` is declared `x-frozen` in the spec: shipped App builds read it. Adding a field is additive; removing or retyping one is breaking.
+
+## Findings
+
+**1. One writer for all order statuses. Failure:** the machines differ by order type, source and Schedule membership, and three writes are CAS queries. A single `write(order, newStatus, actor)` is either so permissive it guards nothing, or it forces the CAS paths through load-modify-save and brings back the cancel/decline/capture races F53 pinned. *(Family: state transitions, a second writer skipping the first one's validation.)*
+**Mitigation:** make the **legality table** the single owner, not one save method. One class holds `(orderType, source, scheduleMember, from) -> allowed next statuses`; `SellerOrderTransitions`, `validatePosStatusTransition` and `ScheduleMemberTransitions` become views of it; each CAS query takes its `from` set from the same table. Enforce the writer boundary with an ArchUnit rule (frozen baseline) that only the named writers touch `Order.status`.
+**Verdict:** proceed with conditions C1, C2, C3.
+
+**2. `allowedActions` computed from status alone. Failure:** an action also needs a permission (`ONLINE_ORDERS_MANAGE`, `ONLINE_ORDERS_DECLINE`), a Schedule path (`acceptMember`, `markMemberReady`) and an actor (seller, rider, customer, admin). A staff member without the permission sees a button that answers 403; a rider sees a seller action.
+**Mitigation:** compute per audience, inside that audience's DTO (seller order, customer order, rider delivery), from the legality table **and** the caller's permissions. No universal list.
+**Verdict:** proceed with conditions C4, C5.
+
+**3. Old app builds. Failure:** EAS builds stay on phones for weeks. A build that does not know `allowedActions` reads an absent field; if the new server stops sending what the old client derives from, or the client treats "absent" as "no actions", the kitchen screen goes dead.
+**Mitigation:** additive field only; the client uses `allowedActions ?? legacyDerive(status)`; the legacy derivation is deleted only after the minimum app version (tracker P5.6) forces the update.
+**Verdict:** proceed with conditions C6. This also moves **P4.3** (dead client code) behind the force-update.
+
+**4. Goal vs delta (check #9). Failure:** "one guarded writer" is graded on the three writers named in the tracker, while 13 setter sites and 3 CAS queries stay outside it. A half-migration is waved through.
+**Mitigation:** the done-criteria is the list above, by file and line, closed by the ArchUnit rule; any remaining caller is a finding, not a footnote. Scope is stated: **Order and Delivery only**. `TableCheck`, `Bill`, `PaymentRefund`, `GuestOrderRequest`, `CashCollection` and `CartSession` are separate machines, out of P4.1.
+**Verdict:** proceed with conditions C1, C7.
+
+**5. A stale list. Failure:** `allowedActions` is a snapshot at fetch time; a click after another actor moved the order still reaches the server.
+**Mitigation:** none needed on the server (it already validates and the CAS queries decide the race); the clients refetch on 400/409 and never treat the list as authorisation. Documented, not built.
+**Verdict:** proceed.
+
+## Conditions
+
+- **C1** Scope in writing: Order and Delivery; the 16 writer sites above are the done-criteria; ArchUnit rule closes it.
+- **C2** Slice 1 changes no behaviour: the legality table plus pin tests (extend `OrderTransitionMatrixTest` so a new status without a decision fails) and `ScheduleMemberTransitionsTest`.
+- **C3** CAS queries stay; they read their `from` set from the table.
+- **C4** `allowedActions` is per audience DTO, computed from the table and the caller's permissions.
+- **C5** Slice 2 (field) lands in the Backend first, with the spec refreshed and `oasdiff` additive.
+- **C6** Client switch uses the fallback `allowedActions ?? legacyDerive(status)`; legacy deletion and P4.3 wait for the minimum-version force update.
+- **C7** The Backend test PRs (#151 route matrix, #153 order CAS, #155 Schedule SQL) merge into `feature/hardening` before slice 1, because they are the net under this change.
+- **C8** `OrderServiceImpl` and the POS service are hot files: slice 1 branches from a fresh `feature/hardening` and lands quickly.
+
+## Questions for Samivan (none block slice 1)
+
+1. Scope Order + Delivery only, as above? (Recommended: yes.)
+2. Should `allowedActions` include permission-gated actions the caller is missing as absent (recommended) or as present-but-disabled with a reason?
+3. Is the minimum-version force update (P5.6) the gate for deleting the client fallback, or a fixed date after release?
+
+## Slices (proposal)
+
+1. Table and pin tests (Backend, no behaviour change).
+2. `allowedActions` on the seller order, then the customer order, then the Rider delivery (Backend, additive; spec refresh).
+3. Client switch with fallback (Web KDS and orders first, then App, then Rider).
+4. ArchUnit writer rule and the consolidation of the remaining setter sites.
+5. After the force update: delete the client fallback (this is P4.3's share).
