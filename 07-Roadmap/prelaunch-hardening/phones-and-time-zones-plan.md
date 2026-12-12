@@ -35,7 +35,7 @@ Replaces P5.1 and P5.2/TIME-1 in [one-way-doors-plan](./one-way-doors-plan.md). 
 
 **What geld decided for you:**
 - E.164 with a shape-only database check (`^\+[1-9][0-9]{7,14}$`); country rules live in libphonenumber, so a library update never invalidates stored rows.
-- The shape check goes on identity phones (`users`, `shop_invites`, `guest_session`, `delivery.customer_phone`); display phones (`shops.phone`, `purchase_suppliers.phone`, `saved_delivery_addresses.alternate_phone`) stay free text; issued bills (`bills.outlet_phone`) are never rewritten.
+- The shape check goes on identity phones (`users`, `shop_invites`, `guest_sessions`, `deliveries.customer_phone`); display phones (`shops.phone`, `purchase_suppliers.phone`, `saved_delivery_addresses.alternate_phone`) stay free text; issued bills (`bills.outlet_phone`) are never rewritten.
 - One release reads both phone forms, so login keeps working while the SQL runs; the next release drops the old form.
 - The API takes an optional `country` (ISO 3166 alpha-2, default `IN`), never a dial code.
 - Column `shops.timezone` (same word as `service_areas.timezone`), JSON field `timeZone` (same as the Schedule customer DTO and the browser `Intl` option).
@@ -76,7 +76,7 @@ The design makes the phone number one canonical value and the time zone a proper
 |---|---|---|---|---|---|---|
 | `users` (phone) | one row = one account | login identity | hot-ish (OTP fields updated) | auth | now | live |
 | `shop_invites` (phone) | one row = one invite to one shop | staff invite matched at login | reference | shop admin | now | live |
-| `guest_session` (phone) | one row = one guest at a table | dine-in guest contact | append-mostly | guest | now | live |
+| `guest_sessions` (phone) | one row = one guest at a table | dine-in guest contact | append-mostly | guest | now | live |
 | `delivery` (customer_phone) | one row = one delivery | rider calls the customer | hot | delivery | now | live |
 | `shops` (+timezone) | one row = one outlet | outlet master data | reference | shop | now | live |
 | `countries` (+default_timezone) | one row = one country | currency, tax, default zone | reference | platform | now | live |
@@ -136,7 +136,7 @@ erDiagram
 | `shops.timezone` | `varchar(50)` (matches `service_areas.timezone`) | not null | `'Asia/Kolkata'` | IANA checked in service (`ZoneId.of`), like `ServiceAreaValidator:72` | set at creation from `countries.default_timezone`; changed by platform admin only (decision 2) |
 | `countries.default_timezone` | `varchar(50)` | not null | `'Asia/Kolkata'` | IANA checked in service | reference data |
 | `users.phone` | `varchar(20)` (unchanged) | null (email-only accounts) | — | unique (existing) + `users_phone_e164_chk` | E.164 is at most 16 characters |
-| `shop_invites.phone`, `guest_session.phone`, `delivery.customer_phone` | unchanged | as today | — | `<table>_<col>_e164_chk` | |
+| `shop_invites.phone`, `guest_sessions.phone`, `deliveries.customer_phone` | unchanged | as today | — | `<table>_<col>_e164_chk` | |
 No new index: phone lookups use the existing unique index; zone reads come with the shop row.
 
 ### Invariants
@@ -196,7 +196,7 @@ No new index: phone lookups use the existing unique index; zone reads come with 
 - **API-3**: optional `country` (ISO alpha-2) on every phone-taking request; Message Central gets the country code from the parsed number.
 - **PHONE-1** (Codex): two strengths of check. Signup, invite and admin create use strict validity (`isValidNumber` + allowed region); login and lookups of an existing account only parse and format (`isPossibleNumber`), so a libphonenumber metadata update can never lock out a verified user. Pin the library version; upgrade it with a test of stored numbers.
 - **MIG-4** (Codex, verified `Bill.java:91` `length = 15`): `bills.outlet_phone` cannot hold an E.164 number (16 characters). Widen to 20 now (`ALTER COLUMN TYPE varchar(20)`: metadata-only for a longer varchar). Issued bills keep their stored text.
-- **INV-3** (Codex, verified `Delivery.java:50` `nullable = false`): `delivery.customer_phone` is NOT NULL but dispatch copies the customer's phone, which is null for an email-only or deleted account (`UserServiceImpl:103`). Pre-existing: an order from such an account fails at dispatch. Decide in the build: refuse dispatch with a clear message, or allow null and show "no phone" to the rider.
+- **INV-3** (Codex, verified `Delivery.java:50` `nullable = false`): `deliveries.customer_phone` is NOT NULL but dispatch copies the customer's phone, which is null for an email-only or deleted account (`UserServiceImpl:103`). Pre-existing: an order from such an account fails at dispatch. Decide in the build: refuse dispatch with a clear message, or allow null and show "no phone" to the rider.
 - **CLIENT-1** (Codex, verified by grep): clients that show or use a phone from a response: App `ProfileScreen.tsx:42` (shows the raw value), `ShopTeamTab.tsx:46` (`wa.me/<digits>`: wrong today for a 10-digit number, correct with E.164), `OnlineRidersPanel` (App, Web) and Rider `tel:` links (work with E.164), Web `GuestOrderPage.tsx:638` (`tel:` shop phone). The `+91` labels in App/Rider login, signup, verify and PIN screens describe typed input and stay until the picker. Each display goes through the client phone formatter.
 - **TIME-4**: App POS history and bill compute the business day from `timeZone` + `businessDayStartHour` (`PosHistoryScreen.tsx:28-98`); Web raw device-zone sites and `auditTime.ts` fixed offset move to the zone-taking helper; Rider gets one helper; `ScheduleStateView` stops falling back to UTC.
 
@@ -227,7 +227,7 @@ No new index: phone lookups use the existing unique index; zone reads come with 
 | zone immutable after first financial activity | agreed: decision 2 |
 | lenient lookup, strict enrolment | adopted: PHONE-1 |
 | `bills.outlet_phone` length 15 | verified, adopted: MIG-4 |
-| `delivery.customer_phone` NOT NULL from a nullable source | verified, adopted: INV-3 |
+| `deliveries.customer_phone` NOT NULL from a nullable source | verified, adopted: INV-3 |
 | response consumers (`tel:`, `wa.me`, prefixes) | verified, adopted: CLIENT-1 |
 | **disagreement:** keep offset-less fields and add new `*Instant` fields | rejected on evidence: no client appends `Z` or treats these as UTC (grep of all three clients); the only screen that displays one (Web delivery timeline) is wrong today and is fixed by the in-place change; Rider types them but never displays them. New parallel fields would double 9 DTOs for no consumer. In-place change, verified by the spec diff and a Web test |
 | **disagreement:** pause writers and cut over in one maintenance window instead of a tolerant-read release | kept the tolerant read: one backend container, so no old and new server overlap; release N reads both forms with no pause. Codex's shadow-column advice applies only to overlapping servers |
@@ -251,7 +251,7 @@ No separate DA ran on this change. The one-way-doors review's decision 1 (option
 -- PRE-1: phones the migration rule does not cover (expect 0 per column)
 SELECT 'users', count(*) FROM public.users WHERE phone IS NOT NULL AND phone !~ '^[6-9][0-9]{9}$' AND phone !~ '^\+91[6-9][0-9]{9}$'
 UNION ALL SELECT 'shop_invites', count(*) FROM public.shop_invites WHERE phone !~ '^[6-9][0-9]{9}$' AND phone !~ '^\+91[6-9][0-9]{9}$';
--- (same for guest_session.phone and delivery.customer_phone)
+-- (same for guest_sessions.phone and deliveries.customer_phone)
 -- PRE-2: one number under two spellings (expect 0 rows)
 SELECT right(phone, 10) AS number, count(*) FROM public.users WHERE phone IS NOT NULL GROUP BY 1 HAVING count(*) > 1;
 -- PRE-3: shops per country (confirms every shop can take the country default)
@@ -269,7 +269,7 @@ UPDATE public.countries SET phone_login_enabled = true WHERE code = 'IN';
 -- Phone migrate (after release N is live)
 UPDATE public.users SET phone = '+91' || phone WHERE phone ~ '^[6-9][0-9]{9}$';
 UPDATE public.shop_invites SET phone = '+91' || phone WHERE phone ~ '^[6-9][0-9]{9}$';
--- (same for guest_session.phone and delivery.customer_phone)
+-- (same for guest_sessions.phone and deliveries.customer_phone)
 ALTER TABLE public.users ADD CONSTRAINT users_phone_e164_chk CHECK (phone IS NULL OR phone ~ '^\+[1-9][0-9]{7,14}$') NOT VALID;
 ALTER TABLE public.users VALIDATE CONSTRAINT users_phone_e164_chk;
 -- (same pattern for the other three columns)
@@ -297,7 +297,7 @@ Lens 0 result:
 ### Locked decisions (handoff to /gcp and /judge)
 | id | decision | enforced where | code paths that must honour it |
 |---|---|---|---|
-| L1 | a stored identity phone is E.164 | `PhoneNumbers` + CHECK on `users`, `shop_invites`, `guest_session`, `delivery.customer_phone` | every phone entry point in INV-1; Message Central send; Firebase claim |
+| L1 | a stored identity phone is E.164 | `PhoneNumbers` + CHECK on `users`, `shop_invites`, `guest_sessions`, `deliveries.customer_phone` | every phone entry point in INV-1; Message Central send; Firebase claim |
 | L2 | phone login only for countries with `countries.phone_login_enabled` | `PhoneNumbers` (strict for signup, invite, admin create; lookup of an existing account only parses: PHONE-1) | send OTP, verify, PIN, signup, invite, admin create, guest start/join |
 | L3 | the API takes an optional ISO alpha-2 `country`, default `IN`; never a dial code | request DTOs | all phone-taking requests |
 | L4 | `shops.timezone` is set by the platform admin at onboarding; the shop owner cannot change it | service (admin-only field) | shop create/update (admin vs owner paths), Web shop form |
@@ -321,7 +321,7 @@ flowchart LR
   API --> PN[PhoneNumbers.normalize]
   PN -->|E.164| Auth[Auth / users / invites / guest]
   PN -->|country code + national| MC[Message Central]
-  Auth --> DB[(Postgres: users, shop_invites, guest_session, delivery)]
+  Auth --> DB[(Postgres: users, shop_invites, guest_sessions, delivery)]
   API --> TZ[TimeZones]
   TZ -->|shops.timezone| DB2[(Postgres: shops, countries)]
   TZ -->|ServiceAreaSettings.zone| SA[(service_areas)]
