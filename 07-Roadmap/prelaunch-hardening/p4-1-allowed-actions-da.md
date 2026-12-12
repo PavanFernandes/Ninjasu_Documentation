@@ -58,3 +58,12 @@ Status of the code: nothing built. Tracker row: [P4.1](./tracker.md).
 3. Client switch with fallback (Web KDS and orders first, then App, then Rider).
 4. ArchUnit writer rule and the consolidation of the remaining setter sites.
 5. After the force update: delete the client fallback (this is P4.3's share).
+
+## Slice 2a as built (2026-12-13, Backend PR on `hardening/p4-1-allowed-actions-orders`)
+
+- **The DA assumed separate per-audience DTOs; the code has one shared `OrderResponse`** (the shop's `GET /api/shops/{id}/orders` and the customer's `GET /api/orders` both return it). So the field is one `allowedActions` on `OrderResponse` whose meaning is *what the caller may do now*; each read path fills it for its own audience (`OrderActions.forSeller` / `forCustomer`). A separate DTO per audience is not needed for C4.
+- **Shape:** a list of `{action, toStatus}` (`ACCEPT`, `DECLINE`, `START_PREPARING`, `MARK_READY`, `DISPATCH`, `MARK_DELIVERED`, `CANCEL`), sorted by action. The client needs no status mapping.
+- **`null` means this path does not compute it; `[]` means computed and nothing is allowed.** The client fallback `allowedActions ?? legacyDerive(status)` (C6) keys on `null`.
+- **Q2 answered as recommended:** a permission the caller lacks makes the action absent, not disabled. Decline needs `ONLINE_ORDERS_MANAGE` and `ONLINE_ORDERS_DECLINE`; every other seller move needs `ONLINE_ORDERS_MANAGE`.
+- **Rule:** an action is listed only when the server would accept it (`OrderActionsTest` checks every seller offer against `SellerOrderTransitions.validate`).
+- **Covered:** seller board list, seller single read, customer single read, active order, history, and the customer cancel response. Not yet covered (still `null`, client fallback applies): the seller `PATCH status` Schedule branch, Schedule members (their own shop DTO and group cancel), POS KDS tickets, the rider delivery, and the admin list.
