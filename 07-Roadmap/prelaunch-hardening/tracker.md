@@ -41,7 +41,7 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P5.3 | 5 | Instants in UTC | open | |
 | P5.4 | 5 | Currency on each order | open | |
 | P5.5 | 5 | `/api/v1`, error codes and frozen enums | open | |
-| P5.6 | 5 | Minimum app version (force update) in App and Rider | backend endpoint built 2026-12-10 (GET /api/app-config); App and Rider enforcement screens open | |
+| P5.6 | 5 | Minimum app version (force update) in App and Rider | built 2026-12-10 in all three layers and merged into feature/hardening: backend `GET /api/app-config` (`app.min-version.<app>.<platform>`, unset = no minimum), blocking `ForceUpdateGate` in App and Rider (`feature/app-update`, latest check wins, a failed check never blocks); device tests 1-11 in [hardening-device-test-todo](../hardening-device-test-todo.md) are Samivan's and must pass before the first release that sets a minimum | |
 | P5.7 | 5 | Brand config for rebrandable frontends | open | |
 | P6.1 | 6 | Backend boundary checks (per Q1) | **done** 2026-12-10, merged (Backend PR #139) | Backend #139 |
 | P6.2 | 6 | Frontend dependency-cruiser boundaries (frozen baseline) | merged 2026-12-09 into `feature/hardening` | Web #66, App #69, Rider #16 |
