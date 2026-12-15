@@ -19,7 +19,7 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P0.7 | 0 | Close decisions B1, D1 to D4, F2, F3, F57 (each recorded as an ADR or a ledger row) | done 2026-12-09 except D2 (non-blocking, step 11) and F2 (Samivan's) | [README decisions](./README.md) |
 | P1.1 | 1 | Secrets: untrack `.env`, rotate keys, block secret commits (with F2) | open | |
 | P1.2 | 1 | Staging on Render with its own database | open | |
-| P1.3 | 1 | CI test job in all four repos (Actions is the gate for `main`, ADR-0021); later the local gate for staging promotion, running the same command | open | |
+| P1.3 | 1 | CI test job in all four repos (Actions is the gate for `main`, ADR-0021); later the local gate for staging promotion, running the same command | stages live and fail closed on `feature/hardening` (2026-12-15, PRs hardening/trackc-fail-closed in all four repos); Web production deploy waits for every gate. Decided 2026-12-15 (Samivan delegated, Codex second opinion, verified): `run-gates` label DEFERRED, gatekeeper job DROPPED, reusable gate workflows DROPPED, Web/App/Rider gates.sh DEFERRED. Backend production gate (test, build once, deploy by digest) belongs to wave 8 with P1.4 | |
 | P1.4 | 1 | Deploy the exact tested image: test -> build once -> GHCR -> deploy by digest, head-of-`main` check, pull before stop, health check, rollback, break-glass | authored 2026-12-10, NOT run (needs staging host + secrets): deploy-by-digest.yml, oasdiff job, liveness probe | |
 | P1.5 | 1 | Flyway replaces `ddl-auto=update`, the `db_manual` SQL and the startup DDL runners; rehearsed on a copy of the data | open | |
 | P1.6 | 1 | Backup restore drill | open | |
