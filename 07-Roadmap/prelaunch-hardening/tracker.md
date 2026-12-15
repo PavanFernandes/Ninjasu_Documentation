@@ -21,7 +21,7 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P1.2 | 1 | Staging on Render with its own database | open | |
 | P1.3 | 1 | CI test job in all four repos (Actions is the gate for `main`, ADR-0021); later the local gate for staging promotion, running the same command | stages live and fail closed on `feature/hardening` (2026-12-15, PRs hardening/trackc-fail-closed in all four repos); Web production deploy waits for every gate. Decided 2026-12-15 (Samivan delegated, Codex second opinion, verified): `run-gates` label DEFERRED, gatekeeper job DROPPED, reusable gate workflows DROPPED, Web/App/Rider gates.sh DEFERRED. Backend production gate (test, build once, deploy by digest) belongs to wave 8 with P1.4 | |
 | P1.4 | 1 | Deploy the exact tested image: test -> build once -> GHCR -> deploy by digest, head-of-`main` check, pull before stop, health check, rollback, break-glass | authored 2026-12-10, NOT run (needs staging host + secrets): deploy-by-digest.yml, oasdiff job, liveness probe | |
-| P1.5 | 1 | Flyway replaces `ddl-auto=update`, the `db_manual` SQL and the startup DDL runners; rehearsed on a copy of the data | open | |
+| P1.5 | 1 | Flyway replaces `ddl-auto=update`, the `db_manual` SQL and the startup DDL runners; rehearsed on a copy of the data | design APPROVED WITH CHANGES 2026-12-15 ([[flyway-plan]]); D1 open; nothing built | |
 | P1.6 | 1 | Backup restore drill | open | |
 | P2.1 | 2 | Order-status transition tests (every legal and illegal move) | open | |
 | P2.2 | 2 | Race tests: two requests on one order at once | merged 2026-12-09 into `feature/hardening` | Backend PR #138 |
