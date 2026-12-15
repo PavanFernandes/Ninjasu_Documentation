@@ -76,7 +76,7 @@ Phase mapping: secrets and CI gate → 1, tests (F50 to F56) → 2, correctness 
 | F9 | Medium | security | Phone numbers, emails and precise coordinates are written to logs | SCHEDULE | S | 3 | merged (App #66, Rider #11) | 2026-12-07 |
 | F10 | Medium | security | Rider duty endpoints ignore the active device claim | SCHEDULE | M | 3 | merged (BE #133, Rider #12) | 2026-12-08 |
 | F11 | Medium | security | Out-of-scope ids answer with distinguishable errors | SCHEDULE | M | 3 | merged (BE #135) | 2026-12-08 |
-| F12 | Medium | security | Remaining authenticated inputs without caps (cart add-ons, cart lines, test push, route response, slot count) | DEFER | M | 3 | MERGED 2026-12-12: Backend PR #162 into feature/hardening (add-ons 20, lines 50, test push 10, slots 48); the Rider route-response cap is still open | |
+| F12 | Medium | security | Remaining authenticated inputs without caps (cart add-ons, cart lines, test push, route response, slot count) | DEFER | M | 3 | MERGED 2026-12-12: Backend PR #162 into feature/hardening (add-ons 20, lines 50, test push 10, slots 48); the Rider route-response cap MERGED 2026-12-15 (Rider #19: a route over 200000 characters or 20000 points decodes to no line) | |
 | F13 | High | correctness | Concurrent POS voids credit stock twice | DO NOW | S | 3 | merged (BE #130) | 2026-12-08 |
 | F14 | High | correctness | KOT retries mint a fresh idempotency key (guest, staff, Web guest, App fireKot) | SCHEDULE | M | 3 | merged into feature/hardening (Backend, Web, App; verified from commit tags 2026-12-11) | |
 | F15 | High | correctness | Add-on create and Eat Now cart add claim the idempotency key after the write | SCHEDULE | M | 3 | merged into feature/hardening (Backend; verified from commit tags 2026-12-11) | |
