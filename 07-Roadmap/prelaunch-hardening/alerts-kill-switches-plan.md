@@ -84,8 +84,8 @@ Run 2026-12-15 with `/geld` on the one table; every lens not listed was skipped 
 
 ## Samivan's items
 
-1. Run `db_manual/platform-kill-switches-migration.sql` on Neon (not run). The code works before it (fail-open) but a flip needs the table.
-2. Set `ALERTS_WEBHOOK_URL` (a Slack or Discord incoming-webhook) and `ALERTS_OWNER` on the host. Without the URL, alerts are log lines only.
+1. DONE 2026-12-16: `platform-kill-switches-migration.sql` run on Neon main by Samivan; both constraints verified by a read-only catalog query.
+2. Superseded (see Alert delivery decision): no Slack or Discord. `ALERTS_WEBHOOK_URL` stays unset.
 3. Point an uptime monitor at `/actuator/health` (liveness) from outside; the app cannot alert on its own death.
 4. Log retention on the host (Docker `json-file` options or Render plan).
 5. Decide the two open retention rows above.
@@ -109,3 +109,16 @@ One blind Codex pass over the merged wave 9 diff, every claim re-checked. Fixed 
 Left as is: first-5-minutes webhook failure is a baseline (rare); the hourly refund window can miss a failure inside a few seconds of jitter (an overlap would double-alert); a cache miss with a full pool waits on the pool like the request itself; two admins flipping one switch in the same instant can log a stale "before"; a paused `RIDER_LOCATION` request still refreshes `last_seen_at` (the app is alive). Dismissed: retention zone (the JVM is pinned to UTC in `NinjaDeliveryServiceApplication`, so UTC wall time is right).
 
 Lesson: guard every route that creates the thing, found by test, not by the endpoint you remembered; test a metric reader against the real meter names.
+
+## Alert delivery decision (Samivan, 2026-12-16, decided)
+
+- **No Slack or Discord.** The webhook sender is not used.
+- **E-mail alerts are wanted, and pending** until an AWS SES e-mail setup exists (none today). The aim: instant mail for important alerts, triaged with AI help, so action is faster.
+- **For now, alerts are shown in the admin page.**
+
+## Alerts in the admin page (PROPOSED, awaiting approval; not built)
+
+Table `ops_alerts`, one row per alert that fired: `id` uuid PK, `code` varchar(40), `severity` varchar(10) CHECK (INFO, WARN, CRITICAL), `message` varchar(500), `raised_at` bigint (epoch ms, UTC), all NOT NULL; index on `raised_at DESC`. `RetentionJob` deletes rows older than 90 days. `GET /api/admin/ops/alerts` returns the latest 100; Web page `/admin/alerts`. The unused webhook sender and `ALERTS_WEBHOOK_URL` are removed. No acknowledge column in v1.
+
+- **Alternative, rejected in the proposal:** keep the last 100 in memory (no SQL). Every deploy or crash would wipe the alerts that led up to it.
+- **Limits:** an alert about the database being unreachable may not be saved (the log line stays); the page is seen only when someone opens it.
