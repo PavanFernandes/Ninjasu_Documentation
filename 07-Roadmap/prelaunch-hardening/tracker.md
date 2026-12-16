@@ -48,8 +48,8 @@ Plan, rules and decisions: [README.md](./README.md). Full evidence for each find
 | P6.3 | 6 | Split the 146 KB code map | open | |
 | P6.4 | 6 | Put the root AI setup (root CLAUDE.md, `.claude` hooks) under version control | open | |
 | P6.5 | 6 | Prune MEMORY.md | open | |
-| P7.1 | 7 | Alerts with an owner (5xx and latency, JVM memory and restarts, DB pool, stuck orders, webhook and refund failures) | BUILT 2026-12-15, Backend branch `hardening/p7-alerts-killswitches` ([[alerts-kill-switches-plan]]); Samivan sets `ALERTS_WEBHOOK_URL`, `ALERTS_OWNER`, external uptime monitor | |
-| P7.2 | 7 | Kill switches for risky writes; retention for OTPs, location history and logs | BUILT 2026-12-15 (same branch): 5 switches, OTP and rider-position retention; Samivan runs `platform-kill-switches-migration.sql`, sets host log rotation, decides delivery-event coordinates and webhook payload retention | |
+| P7.1 | 7 | Alerts with an owner (5xx and latency, JVM memory and restarts, DB pool, stuck orders, webhook and refund failures) | MERGED into `feature/hardening` 2026-12-16 (Backend #180, review fixes #181; [[alerts-kill-switches-plan]]); not on `main`. Left: Samivan sets `ALERTS_WEBHOOK_URL`, `ALERTS_OWNER`, external uptime monitor | |
+| P7.2 | 7 | Kill switches for risky writes; retention for OTPs, location history and logs | MERGED into `feature/hardening` 2026-12-16 (Backend #180/#181, Web admin page #78/#79): 5 switches, OTP and rider-position retention; not on `main`, not tried end to end. Left: Samivan runs `platform-kill-switches-migration.sql`, sets host log rotation, decides delivery-event coordinates and webhook payload retention | |
 | P7.3 | 7 | Full staging round including the oldest supported app build | open | |
 | P7.4 | 7 | `/judge project` again against the baseline, multi-agent `/security-review`, `/gcp judge deep` | open | |
 

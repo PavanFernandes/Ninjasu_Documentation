@@ -1,11 +1,11 @@
 ---
 title: Alerts, kill switches and retention (P7.1, P7.2)
-status: BUILT 2026-12-15 on Backend branch hardening/p7-alerts-killswitches (committed locally, not pushed)
+status: MERGED into feature/hardening 2026-12-16 (Backend #180, #181; Web #78, #79); not on main, not tried end to end
 ---
 
 # Alerts, kill switches and retention (wave 9)
 
-Tracker rows P7.1 and P7.2. Built on branch `hardening/p7-alerts-killswitches` in Backend, into `feature/hardening`. Samivan, 2026-12-15: "start wave 9, keep building non stop".
+Tracker rows P7.1 and P7.2. Merged into `feature/hardening`: Backend #180 and #181, Web admin page #78 and #79. Samivan, 2026-12-15: "start wave 9, keep building non stop".
 
 ## Constraints that shaped the design
 
@@ -13,7 +13,7 @@ Tracker rows P7.1 and P7.2. Built on branch `hardening/p7-alerts-killswitches` i
 - **No new paid account or SDK in code.** The sink is one webhook URL (`ALERTS_WEBHOOK_URL`, Slack-compatible). Unset means the alert is only a log line.
 - **Kill switch must flip without a redeploy** (a Render redeploy takes minutes), so the state is a database row, read through a 30 s cache.
 - **Single backend instance** today (cache and relay assume one).
-- **Backend only.** Web, App and Rider are untouched: a paused feature returns HTTP 503 with code `FEATURE_PAUSED` and a readable message, which the clients already show as an error message.
+- **App and Rider are untouched** (Web got an admin page to flip the switches): a paused feature returns HTTP 503 with code `FEATURE_PAUSED` and a readable message, which the clients already show as an error message.
 
 ## P7.1 Alerts
 
@@ -24,7 +24,7 @@ One service, `OpsAlerts.raise(code, severity, message)`: logs `OPS_ALERT code=..
 | `HTTP_5XX_RATE` | share of 5xx among all requests in the window | Micrometer `http.server.requests`, every 5 min, no DB | at least 20 requests in the window and 5xx share at least 5% | read the backend log for the first stack trace; if one endpoint, pause it with the kill switch |
 | `HTTP_LATENCY` | mean request time in the window | same | at least 20 requests and mean at least 2 s | check DB pool and Neon; the cold start of Neon after idle is a known cause (one slow tick is not an incident, the alert needs two in a row) |
 | `JVM_HEAP` | heap used / max | `MemoryMXBean`, every 5 min | at least 90% for 3 ticks in a row | restart; then look for a leak (host is 4 GB, heap 50%) |
-| `DB_POOL` | Hikari pending threads or active = max | Micrometer `hikari.connections.*`, every 5 min | pending above 0 for 2 ticks in a row | find the slow query; check Neon |
+| `DB_POOL` | Hikari pending threads or active = max | Micrometer `hikaricp.connections.*`, every 5 min | pending above 0 for 2 ticks in a row | find the slow query; check Neon |
 | `WEBHOOK_FAILURES` | non-2xx on `POST /api/webhooks/razorpay` | `http.server.requests` by `uri`, every 5 min | at least 1 in the window | bad signature (key rotated or someone probing) or a processor error: read the log; Razorpay retries only on non-2xx |
 | `BACKEND_RESTARTED` | process start | `ApplicationReadyEvent` | every start, severity INFO | expected on deploy; unexpected means a crash or OOM kill |
 | `STUCK_ORDERS_PAYMENT` | orders in `PENDING_PAYMENT` older than 2 h | DB, hourly | count above 0 | the hourly reconcile sweep did not settle them: check `PaymentReconciliationJob` logs |
@@ -43,7 +43,7 @@ One table, five keys, one gate.
 | Key | Blocks | Does NOT block |
 |---|---|---|
 | `SMS_OTP` | `POST /auth/send-otp` (paid SMS, so a flood across many phones costs money). New signups and OTP logins stop. | PIN login, existing sessions, admin login |
-| `ORDER_PLACEMENT` | `POST /api/orders` | reading orders, payments of an order already placed, refunds, shop and rider work on live orders |
+| `ORDER_PLACEMENT` | `POST /api/orders`, `POST /api/payments/checkout` | reading orders, payments of an order already placed, refunds, shop and rider work on live orders |
 | `GUEST_ORDERING` | `POST /api/guest/start`, `/join`, `/orders` | the shop's staff screens, call staff |
 | `SCHEDULE_CHECKOUT` | `POST` Schedule checkout | Schedule reads, cancels, refunds |
 | `RIDER_LOCATION` | `POST /api/rider/location` | deliveries, status changes |
@@ -93,11 +93,11 @@ Run 2026-12-15 with `/geld` on the one table; every lens not listed was skipped 
 
 ## Status
 
-Backend only. New: `OpsAlerts`, `OpsMetricsEvaluator`, jobs `OpsMetricsWatchdog` (5 min, no DB), `OpsDbWatchdog` (hourly :02), `RetentionJob` (daily 03:50 UTC); `KillSwitch` + `@KillSwitchGuarded` + `KillSwitchInterceptor`, `KillSwitchService`, `AdminKillSwitchController`; `db_manual/platform-kill-switches-migration.sql` (not run); spec regenerated (additive). A test caught that a CHECK on `length(btrim(reason))` passes when reason is NULL; the SQL now says `reason IS NOT NULL AND ...`, and a DB test runs the real file. Not done on purpose: Sentry, per-shop switches, the two open retention rows, a runtime switch for online payments.
+Backend: `OpsAlerts`, `OpsMetricsEvaluator`, jobs `OpsMetricsWatchdog` (5 min, no DB), `OpsDbWatchdog` (hourly :02), `RetentionJob` (daily 03:50 UTC); `KillSwitch` + `@KillSwitchGuarded` + `KillSwitchInterceptor`, `KillSwitchService`, `AdminKillSwitchController`; `db_manual/platform-kill-switches-migration.sql` (not run); spec regenerated (additive). A test caught that a CHECK on `length(btrim(reason))` passes when reason is NULL; the SQL now says `reason IS NOT NULL AND ...`, and a DB test runs the real file. Not done on purpose: Sentry, per-shop switches, the two open retention rows, a runtime switch for online payments.
 
 ## Codex review (2026-12-16)
 
-One blind Codex pass over the merged wave 9 diff, every claim re-checked. Fixed on `hardening/p7-wave9-codex-fixes` (Backend) and `hardening/p7-kill-switch-dialog-fix` (Web):
+One blind Codex pass over the merged wave 9 diff, every claim re-checked. Fixed in Backend #181 and Web #79:
 
 - `POST /api/payments/checkout` was not behind `ORDER_PLACEMENT` (verify and cancel stay open on purpose); `PaymentCheckoutKillSwitchTest` pins it.
 - `DB_POOL` read `hikari.connections.*`; HikariCP registers `hikaricp.connections.*`. `OpsMetricsWatchdogTest` reads the real names.
