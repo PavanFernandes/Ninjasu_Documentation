@@ -1,6 +1,6 @@
 ---
 title: Alerts, kill switches and retention (P7.1, P7.2)
-status: MERGED into feature/hardening 2026-12-16 (Backend #180, #181; Web #78, #79); not on main, not tried end to end
+status: DONE and merged into feature/hardening 2026-12-16 (Backend #180-#182, Web #78-#80, App #83); e-mail alerts parked; not on main; not tried against a running app
 ---
 
 # Alerts, kill switches and retention (wave 9)
@@ -61,10 +61,10 @@ Online payments keep their existing env switch (`PAYMENTS_ONLINE_ENABLED`, needs
 |---|---|---|---|
 | OTP codes on `users` (dev and e-mail flows) | cleared on verify, otherwise kept forever (4-digit code in clear text) | clear `otp` and `otp_expiry_date` when the code expired more than 1 day ago. The Message Central `sms_verification_id` is an opaque provider reference with no expiry column, so it stays | `RetentionJob`, daily 03:50 |
 | Rider live location | one row per rider, never removed, so an offline rider's last position stays | delete rows not updated for 24 h | `RetentionJob`, daily |
-| Delivery event coordinates (`delivery_events.lat/lng`) | kept forever | **open, Samivan:** drop coordinates after 90 days? Not built until decided (events are history; changing them needs his rule) | none |
-| Logs | stdout only; the host decides | no log files are written by the app. Host rule: Docker `json-file` with `max-size`/`max-file`, or the Render log plan | Samivan's host setting, see Samivan's items |
+| Delivery event coordinates (`delivery_events.lat/lng`) | kept forever | set to NULL after 90 days (Samivan, 2026-12-16): the one exception to the table being append-only; the event stays | `RetentionJob`, daily |
+| Logs | stdout only; the host decides | `--log-opt max-size=50m max-file=5` in both deploy workflows (takes effect at the next deploy) | Docker |
 | Idempotency keys, guest sessions | already purged daily | unchanged | existing jobs |
-| `payment_webhook_events.payload` (raw Razorpay body) | kept forever | **open, Samivan:** keep 180 days? Not built until decided | none |
+| `payment_webhook_events.payload` (raw Razorpay body) | kept forever | emptied after 180 days (Samivan, 2026-12-16); the row and event id stay, so dedupe still works | `RetentionJob`, daily |
 
 ## /geld review (short, table `platform_kill_switches`)
 
@@ -83,6 +83,8 @@ Run 2026-12-15 with `/geld` on the one table; every lens not listed was skipped 
 **Verdict: APPROVED WITH CHANGES** (INV-1 adopted). The DA conditions for a platform write switch: (1) fail-open, done; (2) reason required, done; (3) audit, done; (4) refunds never switchable, done; (5) clients show a readable message, done by the 503 body. Status: reviewed by Claude inline at Samivan's "keep building non stop"; Samivan keeps the veto and has not seen the table yet. Nothing is run on Neon.
 
 ## Samivan's items
+
+Open on 2026-12-16: an outside uptime monitor on `/actuator/health`, Neon console alerts for CPU and storage, and e-mail alerts once AWS SES exists (parked). The list below is history.
 
 1. DONE 2026-12-16: `platform-kill-switches-migration.sql` run on Neon main by Samivan; both constraints verified by a read-only catalog query.
 2. Superseded (see Alert delivery decision): no Slack or Discord. `ALERTS_WEBHOOK_URL` stays unset.
@@ -116,7 +118,7 @@ Lesson: guard every route that creates the thing, found by test, not by the endp
 - **E-mail alerts are wanted, and pending** until an AWS SES e-mail setup exists (none today). The aim: instant mail for important alerts, triaged with AI help, so action is faster.
 - **For now, alerts are shown in the admin page.**
 
-## Alerts in the admin page (APPROVED by Samivan 2026-12-16 and built; not merged)
+## Alerts in the admin page (APPROVED by Samivan 2026-12-16; merged, Backend #182, Web #80)
 
 Table `ops_alerts`, one row per alert that fired: `id` uuid PK, `code` varchar(40), `severity` varchar(10) CHECK (INFO, WARN, CRITICAL), `message` varchar(500), `raised_at` bigint (epoch ms, UTC), all NOT NULL; index on `raised_at DESC`. `RetentionJob` deletes rows older than 90 days. `GET /api/admin/ops/alerts` returns the latest 100; Web page `/admin/alerts`. The unused webhook sender and `ALERTS_WEBHOOK_URL` are removed. No acknowledge column in v1.
 
