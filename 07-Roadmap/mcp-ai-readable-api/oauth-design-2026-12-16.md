@@ -105,10 +105,9 @@ Changed after the review: `previous_refresh_token_hash` dropped (the signed refr
 been run anywhere); the role is rechecked at code exchange; `/oauth/token` refuses parameters in the address; Cancel
 returns state and issuer; an expired session keeps the consent query; `/connect` cannot be framed.
 
-**Open, decide before deploy:** an app holding a sign-in token can call the backend directly and skip the gateway's
-field filtering, so it sees delivery address, coordinates and delivery OTP. Options: (a) the backend leaves those
-fields out for every MCP token (recommended); (b) the backend accepts OAuth tokens only with a key the gateway holds;
-(c) accept, and say so on the consent page.
+**Decided (Samivan, 2026-12-16):** an app holding a token could call the backend directly and skip the gateway’s
+field filtering. The backend now writes delivery OTP, coordinates and street address as null for every MCP token
+(`security/HiddenFromAssistants`); the address label stays. The payment gateway order id is still in order responses.
 
 **Deferred:** reconnecting adds a second entry instead of replacing the first; a disconnected app sees tool errors for
 up to one hour before it is asked to sign in again (trigger for both: the first real user report). The `/oauth/`
