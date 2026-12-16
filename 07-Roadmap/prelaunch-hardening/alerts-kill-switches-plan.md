@@ -120,6 +120,6 @@ Lesson: guard every route that creates the thing, found by test, not by the endp
 
 Table `ops_alerts`, one row per alert that fired: `id` uuid PK, `code` varchar(40), `severity` varchar(10) CHECK (INFO, WARN, CRITICAL), `message` varchar(500), `raised_at` bigint (epoch ms, UTC), all NOT NULL; index on `raised_at DESC`. `RetentionJob` deletes rows older than 90 days. `GET /api/admin/ops/alerts` returns the latest 100; Web page `/admin/alerts`. The unused webhook sender and `ALERTS_WEBHOOK_URL` are removed. No acknowledge column in v1.
 
-- **SQL:** `db_manual/ops-alerts-migration.sql` (NOT RUN; Samivan runs it).
+- **SQL:** `db_manual/ops-alerts-migration.sql`, run on Neon main by Samivan 2026-12-16; table, index and CHECK verified by a read-only catalog query.
 - **Alternative, rejected:** keep the last 100 in memory (no SQL). Every deploy or crash would wipe the alerts that led up to it.
 - **Limits:** an alert about the database being unreachable may not be saved (the log line stays); the page is seen only when someone opens it.
