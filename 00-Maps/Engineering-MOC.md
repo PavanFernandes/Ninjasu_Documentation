@@ -24,6 +24,7 @@ them together.
 | What do we build next, and in what order? | [Hardening build order](../07-Roadmap/prelaunch-hardening/build-order.md) |
 | Why did we choose X? | [ADRs](../01-Architecture/decisions/README.md), notably [ADR-0021](../01-Architecture/decisions/ADR-0021-delivery-gates-actions-authority-for-main.md) (delivery gates) and [ADR-0016](../01-Architecture/decisions/ADR-0016-multi-client-backend-boundary.md) (audience boundary) |
 | How does a change reach production? | [Deploy pipeline: today and target (KT)](../08-Ops/deploy-pipeline-target.md) |
+| How do I SSH into the production host, or add a developer's key? | [SSH access](../08-Ops/ssh-access.md) |
 | How do we know an API change will not break something? | [API contract and dependency map](../07-Roadmap/prelaunch-hardening/api-contract-dependency-map.md) |
 | What did the research say, and who disagreed? | [Phase 0 research verdicts](../07-Roadmap/prelaunch-hardening/phase0-research-verdicts.md) |
 | AI access to our data (MCP)? | [MCP plan (vision)](../07-Roadmap/mcp-ai-readable-api/README.md) |
