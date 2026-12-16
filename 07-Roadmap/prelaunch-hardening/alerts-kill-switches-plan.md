@@ -94,3 +94,18 @@ Run 2026-12-15 with `/geld` on the one table; every lens not listed was skipped 
 ## Status
 
 Backend only. New: `OpsAlerts`, `OpsMetricsEvaluator`, jobs `OpsMetricsWatchdog` (5 min, no DB), `OpsDbWatchdog` (hourly :02), `RetentionJob` (daily 03:50 UTC); `KillSwitch` + `@KillSwitchGuarded` + `KillSwitchInterceptor`, `KillSwitchService`, `AdminKillSwitchController`; `db_manual/platform-kill-switches-migration.sql` (not run); spec regenerated (additive). A test caught that a CHECK on `length(btrim(reason))` passes when reason is NULL; the SQL now says `reason IS NOT NULL AND ...`, and a DB test runs the real file. Not done on purpose: Sentry, per-shop switches, the two open retention rows, a runtime switch for online payments.
+
+## Codex review (2026-12-16)
+
+One blind Codex pass over the merged wave 9 diff, every claim re-checked. Fixed on `hardening/p7-wave9-codex-fixes` (Backend) and `hardening/p7-kill-switch-dialog-fix` (Web):
+
+- `POST /api/payments/checkout` was not behind `ORDER_PLACEMENT` (verify and cancel stay open on purpose); `PaymentCheckoutKillSwitchTest` pins it.
+- `DB_POOL` read `hikari.connections.*`; HikariCP registers `hikaricp.connections.*`. `OpsMetricsWatchdogTest` reads the real names.
+- `STUCK_ORDERS_UNACCEPTED` times an online order from `paid_on`, not checkout.
+- A rejected webhook task no longer spends the alert cooldown.
+- The migration finds its CHECK by name and table.
+- The Web dialog keeps the action it opened with and blocks confirm when the switch changed meanwhile.
+
+Left as is: first-5-minutes webhook failure is a baseline (rare); the hourly refund window can miss a failure inside a few seconds of jitter (an overlap would double-alert); a cache miss with a full pool waits on the pool like the request itself; two admins flipping one switch in the same instant can log a stale "before"; a paused `RIDER_LOCATION` request still refreshes `last_seen_at` (the app is alive). Dismissed: retention zone (the JVM is pinned to UTC in `NinjaDeliveryServiceApplication`, so UTC wall time is right).
+
+Lesson: guard every route that creates the thing, found by test, not by the endpoint you remembered; test a metric reader against the real meter names.
