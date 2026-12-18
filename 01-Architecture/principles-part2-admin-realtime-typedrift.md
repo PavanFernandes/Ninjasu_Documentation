@@ -116,6 +116,6 @@ Frontend interfaces and backend DTOs diverge silently. Field renamed on backend 
 
 - Before adding any frontend interface, check the backend DTO source (`dto/` package).
 - A backend DTO field change is incomplete until the frontend interface is updated **in the same task**.
-- Future: OpenAPI codegen for frontend types from backend Swagger (already exposed). Not building now.
+- Generated types from the committed OpenAPI spec are the target: see principle 22 ([Part 4](principles-part4-engineering-rules.md), [ADR-0023](decisions/ADR-0023-typed-api-contract-openapi-spec.md)). Until an endpoint is generated, the same-task rule above applies.
 
 ---
